@@ -131,12 +131,12 @@ while True:
 	if camera_x > (level_size_x*tile_size_x)-(game_size_x*tile_size_x):
 		camera_x = (level_size_x*tile_size_x)-(game_size_x*tile_size_x)
 
-	"""
+	
 	# Temporary floor logic
 	if player_y < 0:
 		player_y = 0 # 16*tile_scale_y
 		player_vel_y = 0
-	"""
+	
 
 	"""
 	# Messed up collision logic
