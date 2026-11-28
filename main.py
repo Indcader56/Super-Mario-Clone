@@ -131,14 +131,14 @@ while True:
 	if camera_x > (level_size_x*tile_size_x)-(game_size_x*tile_size_x):
 		camera_x = (level_size_x*tile_size_x)-(game_size_x*tile_size_x)
 
-	
+	"""
 	# Temporary floor logic
 	if player_y < 0:
 		player_y = 0 # 16*tile_scale_y
 		player_vel_y = 0
-	
-
 	"""
+
+	
 	# Messed up collision logic
 	player_index_x = math.floor(player_x/tile_size_x)
 	player_index_y = math.floor(((screen_height-(player_y*(tile_scale_y)))/scaled_tile_size_y)-2)
@@ -156,7 +156,7 @@ while True:
 	if level_data[player_index_y][player_index_x] != 0 and player_local_y <= 15:
 		player_y = int(past_player_y)
 		player_vel_y = 0
-	
+	"""
 	if level_data[player_index_y][player_index_x+1] != 0:
 		player_x = int(past_player_x)
 		player_vel_x = 0
