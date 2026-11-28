@@ -49,10 +49,11 @@ level_size_y = int(game_size_y)
 
 level_data = [[0 if y < 11 else 2 for x in range(level_size_x)] for y in range(level_size_y)]
 
+# Camera position
 camera_x = 0
 
 # Player data and key data
-#player_x = 0
+player_x = 0
 player_y = int(screen_height)-(scaled_tile_size_y*2)
 
 player_vel_y = 0
@@ -122,6 +123,10 @@ while True:
 		camera_x = 0
 	if camera_x > (level_size_x*tile_size_x)-(game_size_x*tile_size_x):
 		camera_x = (level_size_x*tile_size_x)-(game_size_x*tile_size_x)
+
+	if player_y < 48*tile_scale_y:
+		player_y = 48*tile_scale_y
+		player_vel_y = 0
 	
 	"""
 	player_index_x = math.floor(player_x/tile_size_x)+8
@@ -172,7 +177,7 @@ while True:
 				tile = image_list[level_data[tile_y][tile_x+(game_size_x*camera_screen_x)+game_size_x]]
 				screen.blit(tile, (((tile_x*scaled_tile_size_x)-(camera_x*tile_scale_x))+(camera_screen_x*(scaled_tile_size_x*game_size_x))+(scaled_tile_size_x*game_size_x),(tile_y*scaled_tile_size_y)+((screen_size_y-game_size_y)*scaled_tile_size_y)))
 
-	screen.blit(image_list[9],(screen_width//2,(screen_height-player_y)))
+	screen.blit(image_list[9],((player_x-camera_x)*tile_scale_x,(screen_height-player_y)))
 
 	# Mouse placement thing
 	screen.blit(image_list[selected_tile],((round((mouse_x-(scaled_tile_size_x/2))/scaled_tile_size_x)*scaled_tile_size_x)-((camera_x-(round(camera_x/tile_size_x)*tile_size_x))*tile_scale_x),round((mouse_y-(scaled_tile_size_y/2))/scaled_tile_size_y)*scaled_tile_size_y))
