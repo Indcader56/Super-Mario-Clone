@@ -68,7 +68,6 @@ left_click = False
 
 # Grabs all the images from the spritesheet beforehand
 image_list = [get_image(block_sheet, i,0,tile_size_x,tile_size_y,tile_scale_x,tile_scale_y,None).convert_alpha() for i in range(11)]
-
 selected_tile = 0
 
 while True:
@@ -110,23 +109,31 @@ while True:
 	
 
 	if d_pressed:
-		camera_x += 1
+		player_x += 1
+		if player_x*tile_scale_x > (screen_width/3):
+			camera_x += 1
 	if a_pressed:
-		camera_x -= 1
+		player_x -= 1
+		if player_x*tile_scale_x > (screen_width/3):
+			camera_x -= 1
 	if left_click:
 		try:
 			level_data[math.floor(mouse_y/scaled_tile_size_y)-(screen_size_y-game_size_y)][math.floor((mouse_x+(camera_x*tile_scale_x))//scaled_tile_size_x)] = selected_tile
 		except IndexError:
 			print("oops! Better fix that...")
 
+	# Camera bounds
 	if camera_x < 0:
 		camera_x = 0
 	if camera_x > (level_size_x*tile_size_x)-(game_size_x*tile_size_x):
 		camera_x = (level_size_x*tile_size_x)-(game_size_x*tile_size_x)
 
+	# Temporary floor logic
 	if player_y < 48*tile_scale_y:
 		player_y = 48*tile_scale_y
 		player_vel_y = 0
+
+
 	
 	"""
 	player_index_x = math.floor(player_x/tile_size_x)+8
@@ -181,7 +188,7 @@ while True:
 
 	# Mouse placement thing
 	screen.blit(image_list[selected_tile],((round((mouse_x-(scaled_tile_size_x/2))/scaled_tile_size_x)*scaled_tile_size_x)-((camera_x-(round(camera_x/tile_size_x)*tile_size_x))*tile_scale_x),round((mouse_y-(scaled_tile_size_y/2))/scaled_tile_size_y)*scaled_tile_size_y))
-	screen.blit(image_list[10],((round((mouse_x-(scaled_tile_size_x/2))/scaled_tile_size_x)*scaled_tile_size_x)-((camera_x-(round(camera_x/tile_size_x)*tile_size_x))*tile_scale_x),round((mouse_y-(scaled_tile_size_y/2))/scaled_tile_size_y)*scaled_tile_size_y))
+	screen.blit(image_list[11],((round((mouse_x-(scaled_tile_size_x/2))/scaled_tile_size_x)*scaled_tile_size_x)-((camera_x-(round(camera_x/tile_size_x)*tile_size_x))*tile_scale_x),round((mouse_y-(scaled_tile_size_y/2))/scaled_tile_size_y)*scaled_tile_size_y))
 
 
 	pygame.display.flip()
