@@ -58,7 +58,7 @@ player_y = 80
 
 player_vel_y = 0
 
-# Around 30 tiles
+# -480
 player_acc_y = -480
 
 d_pressed = False
@@ -109,13 +109,15 @@ while True:
 	
 
 	if d_pressed:
-		player_x += 1
-		if player_x*tile_scale_x > (screen_width/3):
+		if player_x*tile_scale_x > (screen_width//3):
 			camera_x += 1
+		player_x += 1
+
 	if a_pressed:
-		player_x -= 1
-		if player_x*tile_scale_x > (screen_width/3):
+		if player_x*tile_scale_x > (screen_width//3):
 			camera_x -= 1
+		player_x -= 1
+
 	if left_click:
 		try:
 			if not math.floor(mouse_y/scaled_tile_size_y)-(screen_size_y-game_size_y) < 0:
@@ -129,37 +131,38 @@ while True:
 	if camera_x > (level_size_x*tile_size_x)-(game_size_x*tile_size_x):
 		camera_x = (level_size_x*tile_size_x)-(game_size_x*tile_size_x)
 
-	
+	"""
 	# Temporary floor logic
-	if player_y < 16*tile_scale_y:
-		player_y = 16*tile_scale_y
+	if player_y < 0:
+		player_y = 0 # 16*tile_scale_y
 		player_vel_y = 0
-	
-
-	
-	# Messed up collision logic
-	player_index_x = math.floor(player_x/tile_size_x)
-	player_index_y = math.floor(((screen_height-player_y)/scaled_tile_size_y)-2)
-
-	player_local_x = player_x - (player_index_x*tile_size_x)
-	player_local_y = screen_height-player_y
-	print(player_y)
+	"""
 
 	"""
-	if not player_y < 16*tile_scale_y:
-		# y-axis collision
-		if level_data[player_index_y+1][player_index_x] != 0:
-			player_y = past_player_y
-			player_vel_y = 0
-		if level_data[player_index_y-1][player_index_x] != 0 and player_index_y != 0:
-			player_y = past_player_y
-			player_vel_y = 0
-		if level_data[player_index_y][player_index_x+1] != 0:
-			player_x = past_player_x
-			player_vel_x = 0
-		if level_data[player_index_y][player_index_x-1] != 0:
-			player_x = past_player_x
-			player_vel_x = 0
+	# Messed up collision logic
+	player_index_x = math.floor(player_x/tile_size_x)
+	player_index_y = math.floor(((screen_height-(player_y*(tile_scale_y)))/scaled_tile_size_y)-2)
+
+	player_local_x = player_x - (player_index_x*tile_size_x)
+	player_local_y = round(((screen_height/tile_scale_y)-player_y)-32) - (player_index_y*tile_size_y)
+	#print(player_index_x,player_index_y)
+
+	
+
+	# y-axis collision
+	if level_data[player_index_y+1][player_index_x] != 0 and player_local_y >= 0:
+		player_y = int(past_player_y)
+		player_vel_y = 0
+	if level_data[player_index_y][player_index_x] != 0 and player_local_y <= 15:
+		player_y = int(past_player_y)
+		player_vel_y = 0
+	
+	if level_data[player_index_y][player_index_x+1] != 0:
+		player_x = int(past_player_x)
+		player_vel_x = 0
+	if level_data[player_index_y][player_index_x-1] != 0:
+		player_x = int(past_player_x)
+		player_vel_x = 0
 	"""
 
 	if selected_tile > 8:
@@ -188,7 +191,7 @@ while True:
 				screen.blit(tile, (((tile_x*scaled_tile_size_x)-(camera_x*tile_scale_x))+(camera_screen_x*(scaled_tile_size_x*game_size_x))+(scaled_tile_size_x*game_size_x),(tile_y*scaled_tile_size_y)+((screen_size_y-game_size_y)*scaled_tile_size_y)))
 
 	#Player Sprite
-	screen.blit(image_list[9],((player_x-camera_x)*tile_scale_x,(screen_height-(player_y*(tile_scale_y)))))
+	screen.blit(image_list[9],(((player_x-camera_x)*tile_scale_x),(screen_height-(player_y*(tile_scale_y)))))
 
 	# Mouse placement thing
 	if round((mouse_y-(scaled_tile_size_y/2))/scaled_tile_size_y)*scaled_tile_size_y > 48:
