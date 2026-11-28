@@ -58,8 +58,8 @@ player_y = int(screen_height)-(scaled_tile_size_y*2)
 
 player_vel_y = 0
 
-# Around 25 tiles
-player_acc_y = -400
+# Around 30 tiles
+player_acc_y = -480
 
 d_pressed = False
 a_pressed = False
@@ -75,7 +75,7 @@ while True:
 	mouse_x = pygame.mouse.get_pos()[0]
 	mouse_y = pygame.mouse.get_pos()[1]
 
-
+	past_player_x = float(player_x)
 	past_player_y = float(player_y)
 
 	dt = clock.tick(60)/1000
@@ -128,15 +128,16 @@ while True:
 	if camera_x > (level_size_x*tile_size_x)-(game_size_x*tile_size_x):
 		camera_x = (level_size_x*tile_size_x)-(game_size_x*tile_size_x)
 
+	"""
 	# Temporary floor logic
 	if player_y < 48*tile_scale_y:
 		player_y = 48*tile_scale_y
 		player_vel_y = 0
-
+	"""
 
 	
-	"""
-	player_index_x = math.floor(player_x/tile_size_x)+8
+	# Messed up collision logic
+	player_index_x = math.floor(player_x/tile_size_x)
 	player_index_y = math.floor(((screen_height-player_y)/scaled_tile_size_y)-2)
 	print(player_index_x, player_index_y)
 
@@ -156,7 +157,7 @@ while True:
 			player_x = past_player_x
 			player_vel_x = 0
 		#print(player_index_y,player_index_x)
-	"""
+	
 
 
 	if selected_tile > 8:
