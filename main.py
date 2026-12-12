@@ -54,12 +54,12 @@ camera_x = 0
 
 # Player data and key data
 player_x = 0
-player_y = 47.9
+player_y = 32
 
 player_vel_y = 0
 
 # -480
-player_acc_y = -480
+player_acc_y = 480
 
 d_pressed = False
 a_pressed = False
@@ -144,16 +144,17 @@ while True:
 	
 	# Messed up collision logic
 	player_index_x = math.floor(player_x/tile_size_x)
-	player_index_y = math.floor(((screen_height-(player_y*(tile_scale_y)))/scaled_tile_size_y)-2)
+	player_index_y = math.floor(player_y/tile_size_y)-2
 
 	player_index_x_two = math.floor((player_x+15)/tile_size_x)
-	player_index_y_two = math.floor(((screen_height-((player_y-15)*(tile_scale_y)))/scaled_tile_size_y)-2)
+	player_index_y_two = math.floor((player_y+15)/tile_size_y)-2
 	
 	player_local_x = player_x - (player_index_x*tile_size_x)
-	player_local_y = ((screen_height/tile_scale_y)-player_y)-((screen_size_y-game_size_y)*tile_size_y) - (player_index_y*tile_size_y)
+	player_local_y = player_y - (player_index_y*tile_size_y)-32
+	print(player_index_y,player_local_y)
 
 	if level_data[player_index_y_two][player_index_x] != 0 or level_data[player_index_y_two][player_index_x_two] != 0:
-		player_y += player_local_y
+		player_y -= player_local_y
 		player_vel_y = 0
 		#print("I'm in!")
 		pass
@@ -210,7 +211,7 @@ while True:
 				screen.blit(tile, (((tile_x*scaled_tile_size_x)-(camera_x*tile_scale_x))+(camera_screen_x*(scaled_tile_size_x*game_size_x))+(scaled_tile_size_x*game_size_x),(tile_y*scaled_tile_size_y)+((screen_size_y-game_size_y)*scaled_tile_size_y)))
 
 	#Player Sprite
-	screen.blit(image_list[9],(((player_x-camera_x)*tile_scale_x),(screen_height-(player_y*(tile_scale_y)))))
+	screen.blit(image_list[9],(((player_x-camera_x)*tile_scale_x),((player_y*(tile_scale_y)))))
 	#pygame.draw.circle(screen, (255,0,0), (((player_x-camera_x)*tile_scale_x),(screen_height-(player_y*(tile_scale_y)))),1) # Should be one for testing
 	#pygame.draw.circle(screen, (0,255,0), ((((player_x+16)-camera_x)*tile_scale_x),(screen_height-(player_y*(tile_scale_y)))),1) # Should be one for testing
 
