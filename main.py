@@ -91,7 +91,7 @@ while True:
 			if event.key == pygame.K_e:
 				selected_tile += 1
 			if event.key == pygame.K_SPACE and player_vel_y == 0:
-				player_vel_y += 200
+				player_vel_y -= 200
 		if event.type == pygame.KEYUP:
 			if event.key == pygame.K_d:
 				d_pressed = False
@@ -143,26 +143,20 @@ while True:
 
 	
 	# Messed up collision logic
-	player_index_x = math.floor(player_x/tile_size_x)
+	player_index_x = math.floor((player_x+2)/tile_size_x)
 	player_index_y = math.floor(player_y/tile_size_y)-2
 
-	player_index_x_two = math.floor((player_x+15)/tile_size_x)
-	player_index_y_two = math.floor((player_y+15)/tile_size_y)-2
+	player_index_x_two = math.floor((player_x+13)/tile_size_x)
+	player_index_y_two = math.floor((math.ceil(player_y)+15)/tile_size_y)-2
 	
 	player_local_x = player_x - (player_index_x*tile_size_x)
 	player_local_y = player_y - (player_index_y*tile_size_y)-32
-	print(player_index_y,player_local_y)
 
 	if level_data[player_index_y_two][player_index_x] != 0 or level_data[player_index_y_two][player_index_x_two] != 0:
-		player_y -= player_local_y
+		player_y = (player_index_y+2)*tile_size_y
 		player_vel_y = 0
-		#print("I'm in!")
-		pass
-	else:
-		#print("nah")
-		pass
 
-	
+
 
 
 
