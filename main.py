@@ -54,7 +54,7 @@ camera_x = 0
 
 # Player data and key data
 player_x = 0
-player_y = 32
+player_y = 48
 
 player_vel_y = 0
 
@@ -90,7 +90,7 @@ while True:
 				a_pressed = True
 			if event.key == pygame.K_e:
 				selected_tile += 1
-			if event.key == pygame.K_SPACE and player_vel_y == 0:
+			if event.key == pygame.K_SPACE:
 				player_vel_y -= 200
 		if event.type == pygame.KEYUP:
 			if event.key == pygame.K_d:
@@ -108,7 +108,6 @@ while True:
 
 	player_y += player_vel_y * dt
 
-
 	
 
 	if d_pressed:
@@ -120,6 +119,7 @@ while True:
 		if player_x*tile_scale_x > (screen_width//3):
 			camera_x -= 1
 		player_x -= 1
+
 
 	if left_click:
 		try:
@@ -134,47 +134,42 @@ while True:
 	if camera_x > (level_size_x*tile_size_x)-(game_size_x*tile_size_x):
 		camera_x = (level_size_x*tile_size_x)-(game_size_x*tile_size_x)
 
-	"""
-	# Temporary floor logic
-	if player_y < 0:
-		player_y = 0 # 16*tile_scale_y
-		player_vel_y = 0
-	"""
-
-	
 	# Messed up collision logic
-	player_index_x = math.floor((player_x+2)/tile_size_x)
-	player_index_y = math.floor(player_y/tile_size_y)-2
 
-	player_index_x_two = math.floor((player_x+13)/tile_size_x)
-	player_index_y_two = math.floor((math.ceil(player_y)+15)/tile_size_y)-2
-	
-	player_local_x = player_x - (player_index_x*tile_size_x)
-	player_local_y = player_y - (player_index_y*tile_size_y)-32
+	# Variables to define the block index that the feet inhabit
+	player_index_x_feet_one = math.floor((player_x+3)/tile_size_x)
+	player_index_x_feet_two = math.floor((player_x+12)/tile_size_x)
 
-	if level_data[player_index_y_two][player_index_x] != 0 or level_data[player_index_y_two][player_index_x_two] != 0:
-		player_y = (player_index_y+2)*tile_size_y
+	player_index_y_feet = math.floor((math.ceil(player_y)+15)/tile_size_y)-2
+
+	# Variables to define the block index that the head inhabit
+	player_index_x_head_one = math.floor((player_x+5)/tile_size_x)
+	player_index_x_head_two = math.floor((player_x+10)/tile_size_x)
+
+	player_index_y_head = math.floor(player_y/tile_size_y)-2
+
+	# Variables to define the block index that the front(right) side of the sprite inhabits
+	player_index_y_side_one = math.floor((player_y+3)/tile_size_y)-2
+	player_index_y_side_two = math.floor((player_y+12)/tile_size_y)-2
+
+	player_index_x_front = math.floor((player_x+13)/tile_size_x)
+
+	player_index_x_back = math.floor((player_x+2)/tile_size_x)
+
+
+
+	if level_data[player_index_y_feet][player_index_x_feet_one] != 0 or level_data[player_index_y_feet][player_index_x_feet_two] != 0:
+		player_y = ((player_index_y_head+2)*tile_size_y)
+		player_vel_y = 0
+	if level_data[player_index_y_head][player_index_x_head_one] != 0 or level_data[player_index_y_head][player_index_x_head_two] != 0:
+		player_y = ((player_index_y_feet+2)*tile_size_y)
 		player_vel_y = 0
 
+	if level_data[player_index_y_side_one][player_index_x_front] != 0 or level_data[player_index_y_side_two][player_index_x_front] != 0:
+		player_x = (player_index_x_back*tile_size_x)+2
 
-
-
-
-
-	"""
-	if not level_data[player_index_y-1][player_index_x] == 0 and player_local_y < tile_size_y-9: 
-		player_vel_y = 0
-		player_y -= (8-player_local_y)
-		player_y = round(player_y)
-
-	if not level_data[player_index_y][player_index_x-1] == 0 and player_local_x < 9:
-		player_x += (8-player_local_x)
-		camera_x += (8-player_local_x)
-
-	if not level_data[player_index_y][player_index_x+1] == 0 and player_local_x > tile_size_x-9:
-		player_x -= (8-(tile_size_x-player_local_x))
-		camera_x += (8-player_local_x)
-	"""
+	if level_data[player_index_y_side_one][player_index_x_back] != 0 or level_data[player_index_y_side_two][player_index_x_back] != 0:
+		player_x = (player_index_x_front*tile_size_x)-2
 
 
 	if selected_tile > 8:
