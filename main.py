@@ -90,8 +90,8 @@ while True:
 				a_pressed = True
 			if event.key == pygame.K_e:
 				selected_tile += 1
-			if event.key == pygame.K_SPACE:
-				player_vel_y -= 200
+			if event.key == pygame.K_SPACE and player_vel_y == 0:
+				player_vel_y -= 250
 		if event.type == pygame.KEYUP:
 			if event.key == pygame.K_d:
 				d_pressed = False
@@ -168,8 +168,13 @@ while True:
 	if level_data[player_index_y_side_one][player_index_x_front] != 0 or level_data[player_index_y_side_two][player_index_x_front] != 0:
 		player_x = (player_index_x_back*tile_size_x)+2
 
+		camera_x -= 1
+
 	if level_data[player_index_y_side_one][player_index_x_back] != 0 or level_data[player_index_y_side_two][player_index_x_back] != 0:
 		player_x = (player_index_x_front*tile_size_x)-2
+
+		camera_x += 1
+
 
 
 	if selected_tile > 8:
@@ -201,8 +206,6 @@ while True:
 
 	#Player Sprite
 	screen.blit(image_list[9],(((player_x-camera_x)*tile_scale_x),((player_y*(tile_scale_y)))))
-	#pygame.draw.circle(screen, (255,0,0), (((player_x-camera_x)*tile_scale_x),(screen_height-(player_y*(tile_scale_y)))),1) # Should be one for testing
-	#pygame.draw.circle(screen, (0,255,0), ((((player_x+16)-camera_x)*tile_scale_x),(screen_height-(player_y*(tile_scale_y)))),1) # Should be one for testing
 
 
 	# Mouse placement thing
