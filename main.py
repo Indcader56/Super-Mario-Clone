@@ -67,7 +67,7 @@ left_click = False
 
 
 # Grabs all the images from the spritesheet beforehand
-image_list = [get_image(block_sheet, i,0,tile_size_x,tile_size_y,tile_scale_x,tile_scale_y,None).convert_alpha() for i in range(11)]
+image_list = [get_image(block_sheet, i,0,tile_size_x,tile_size_y,tile_scale_x,tile_scale_y,None).convert_alpha() for i in range(12)]
 selected_tile = 0
 
 while True:
@@ -91,7 +91,7 @@ while True:
 			if event.key == pygame.K_e:
 				selected_tile += 1
 			if event.key == pygame.K_SPACE and player_vel_y == 0:
-				player_vel_y -= 250
+				player_vel_y -= 256
 		if event.type == pygame.KEYUP:
 			if event.key == pygame.K_d:
 				d_pressed = False
@@ -155,14 +155,13 @@ while True:
 	player_index_x_front = math.floor((player_x+13)/tile_size_x)
 
 	player_index_x_back = math.floor((player_x+2)/tile_size_x)
-	print(player_index_y_head)
 
 	# y-axis collision
-	if not player_index_y_head <= -1 and not player_index_y_feet >= game_size_y:
-		if level_data[player_index_y_feet][player_index_x_feet_one] != 0 or level_data[player_index_y_feet][player_index_x_feet_two] != 0:
-			player_y = ((player_index_y_head+2)*tile_size_y)
-			player_vel_y = 0
+	if level_data[player_index_y_feet][player_index_x_feet_one] != 0 or level_data[player_index_y_feet][player_index_x_feet_two] != 0:
+		player_y = ((player_index_y_head+2)*tile_size_y)
+		player_vel_y = 0
 
+	if not player_index_y_head <= -1 and not player_index_y_feet >= game_size_y:
 		
 		if level_data[player_index_y_head][player_index_x_head_one] != 0 or level_data[player_index_y_head][player_index_x_head_two] != 0:
 			player_y = ((player_index_y_feet+2)*tile_size_y)
@@ -188,10 +187,10 @@ while True:
 	
 
 
-	if selected_tile > 8:
+	if selected_tile > len(image_list)-3:
 		selected_tile = 0
 	if selected_tile < 0:
-		selected_tile = 8
+		selected_tile = len(image_list)-3
 
 	camera_screen_x = math.floor((camera_x*tile_scale_x)/(scaled_tile_size_x*game_size_x))
 
@@ -216,13 +215,13 @@ while True:
 				screen.blit(tile, (((tile_x*scaled_tile_size_x)-(camera_x*tile_scale_x))+(camera_screen_x*(scaled_tile_size_x*game_size_x))+(scaled_tile_size_x*game_size_x),(tile_y*scaled_tile_size_y)+((screen_size_y-game_size_y)*scaled_tile_size_y)))
 
 	#Player Sprite
-	screen.blit(image_list[9],(((player_x-camera_x)*tile_scale_x),((player_y*(tile_scale_y)))))
+	screen.blit(image_list[-2],(((player_x-camera_x)*tile_scale_x),((player_y*(tile_scale_y)))))
 
 
 	# Mouse placement thing
 	if round((mouse_y-(scaled_tile_size_y/2))/scaled_tile_size_y)*scaled_tile_size_y > 48:
 		screen.blit(image_list[selected_tile],((round((mouse_x-(scaled_tile_size_x/2))/scaled_tile_size_x)*scaled_tile_size_x)-((camera_x-(round(camera_x/tile_size_x)*tile_size_x))*tile_scale_x),round((mouse_y-(scaled_tile_size_y/2))/scaled_tile_size_y)*scaled_tile_size_y))
-		screen.blit(image_list[10],((round((mouse_x-(scaled_tile_size_x/2))/scaled_tile_size_x)*scaled_tile_size_x)-((camera_x-(round(camera_x/tile_size_x)*tile_size_x))*tile_scale_x),round((mouse_y-(scaled_tile_size_y/2))/scaled_tile_size_y)*scaled_tile_size_y))
+		screen.blit(image_list[-1],((round((mouse_x-(scaled_tile_size_x/2))/scaled_tile_size_x)*scaled_tile_size_x)-((camera_x-(round(camera_x/tile_size_x)*tile_size_x))*tile_scale_x),round((mouse_y-(scaled_tile_size_y/2))/scaled_tile_size_y)*scaled_tile_size_y))
 		
 
 	pygame.display.flip()
