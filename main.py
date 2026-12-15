@@ -159,31 +159,35 @@ while True:
 	# y-axis collision
 
 	if not player_index_y_feet >= game_size_y:
-		if level_data[player_index_y_feet][player_index_x_feet_one] != 0 or level_data[player_index_y_feet][player_index_x_feet_two] != 0:
-			player_y = ((player_index_y_head+2)*tile_size_y)
-			player_vel_y = 0
 
-		if level_data[player_index_y_head][player_index_x_head_one] != 0 or level_data[player_index_y_head][player_index_x_head_two] != 0:
-			player_y = ((player_index_y_feet+2)*tile_size_y)
-			player_vel_y = 0
+		if not player_index_y_head <= -1 or player_index_y_feet ==0:
+			if level_data[player_index_y_feet][player_index_x_feet_one] != 0 or level_data[player_index_y_feet][player_index_x_feet_two] != 0:
+				player_y = ((player_index_y_head+2)*tile_size_y)
+				player_vel_y = 0
 
-		
-		# x-axis collision
-		if level_data[player_index_y_side_one][player_index_x_front] != 0 or level_data[player_index_y_side_two][player_index_x_front] != 0:
-			player_x = (player_index_x_back*tile_size_x)+2
+		if not player_index_y_head <= -1:
 
-			if player_x*tile_scale_x > (screen_width//3):
-				camera_x -= 1
+			if level_data[player_index_y_head][player_index_x_head_one] != 0 or level_data[player_index_y_head][player_index_x_head_two] != 0:
+				player_y = ((player_index_y_feet+2)*tile_size_y)
+				player_vel_y = 0
 
-			print("front")
+			
+			# x-axis collision
+			if level_data[player_index_y_side_one][player_index_x_front] != 0 or level_data[player_index_y_side_two][player_index_x_front] != 0:
+				player_x = (player_index_x_back*tile_size_x)+2
 
-		if level_data[player_index_y_side_one][player_index_x_back] != 0 or level_data[player_index_y_side_two][player_index_x_back] != 0:
-			player_x = (player_index_x_front*tile_size_x)-2
+				if player_x*tile_scale_x > (screen_width//3):
+					camera_x -= 1
 
-			if player_x*tile_scale_x > (screen_width//3):
-				camera_x += 1
+				print("front")
 
-			print("back")
+			if level_data[player_index_y_side_one][player_index_x_back] != 0 or level_data[player_index_y_side_two][player_index_x_back] != 0:
+				player_x = (player_index_x_front*tile_size_x)-2
+
+				if player_x*tile_scale_x > (screen_width//3):
+					camera_x += 1
+
+				print("back")
 	
 
 
