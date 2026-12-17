@@ -22,6 +22,29 @@ def get_image(sheet, frame_x, frame_y, width, height, scale_x, scale_y, color):
 
 	return image
 
+def get_player_indexes(player_x, player_y, tile_size_x, tile_size_y):
+	# Variables to define the block index that the feet inhabit
+	player_index_x_feet_one = math.floor((player_x+3)/tile_size_x)
+	player_index_x_feet_two = math.floor((player_x+12)/tile_size_x)
+
+	player_index_y_feet = math.floor((math.ceil(player_y)+15)/tile_size_y)-2
+
+	# Variables to define the block index that the head inhabit
+	player_index_x_head_one = math.floor((player_x+5)/tile_size_x)
+	player_index_x_head_two = math.floor((player_x+10)/tile_size_x)
+
+	player_index_y_head = math.floor(player_y/tile_size_y)-2
+
+	# Variables to define the block index that the front(right) side of the sprite inhabits
+	player_index_y_side_one = math.floor((player_y+3)/tile_size_y)-2
+	player_index_y_side_two = math.floor((player_y+12)/tile_size_y)-2
+
+	player_index_x_front = math.floor((player_x+13)/tile_size_x)
+
+	player_index_x_back = math.floor((player_x+2)/tile_size_x)
+
+	return (player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back)
+
 # The size of one individual tile
 tile_size_x = 16
 tile_size_y = 16
@@ -67,7 +90,7 @@ left_click = False
 
 
 # Grabs all the images from the spritesheet beforehand
-image_list = [get_image(block_sheet, i,0,tile_size_x,tile_size_y,tile_scale_x,tile_scale_y,None).convert_alpha() for i in range(12)]
+image_list = [get_image(block_sheet, i,0,tile_size_x,tile_size_y,tile_scale_x,tile_scale_y,None).convert_alpha() for i in range(14)]
 selected_tile = 0
 
 while True:
@@ -90,8 +113,10 @@ while True:
 				a_pressed = True
 			if event.key == pygame.K_e:
 				selected_tile += 1
+			if event.key == pygame.K_q:
+				selected_tile -= 1
 			if event.key == pygame.K_SPACE and player_vel_y == 0:
-				player_vel_y -= 256
+				player_vel_y -= 228
 		if event.type == pygame.KEYUP:
 			if event.key == pygame.K_d:
 				d_pressed = False
@@ -136,6 +161,9 @@ while True:
 
 	# Messed up collision logic
 
+
+	# Got rid of this because I realized we need to update the index values after resolving a possible collision
+	"""
 	# Variables to define the block index that the feet inhabit
 	player_index_x_feet_one = math.floor((player_x+3)/tile_size_x)
 	player_index_x_feet_two = math.floor((player_x+12)/tile_size_x)
@@ -155,15 +183,22 @@ while True:
 	player_index_x_front = math.floor((player_x+13)/tile_size_x)
 
 	player_index_x_back = math.floor((player_x+2)/tile_size_x)
+	"""
 
-	# y-axis collision
+	# Calls to the function to set all the variables to the proper indexes, this is done every time a collision is resolved
+	player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size_x,tile_size_y)
+
 
 	if not player_index_y_feet >= game_size_y:
 
-		if not player_index_y_head <= -1 or player_index_y_feet ==0:
+		# y-axis collision
+		if not player_index_y_head <= -1 or player_index_y_feet == 0:
 			if level_data[player_index_y_feet][player_index_x_feet_one] != 0 or level_data[player_index_y_feet][player_index_x_feet_two] != 0:
 				player_y = ((player_index_y_head+2)*tile_size_y)
 				player_vel_y = 0
+
+				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size_x,tile_size_y)
+
 
 		if not player_index_y_head <= -1:
 
@@ -171,7 +206,10 @@ while True:
 				player_y = ((player_index_y_feet+2)*tile_size_y)
 				player_vel_y = 0
 
-			
+				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size_x,tile_size_y)
+
+
+
 			# x-axis collision
 			if level_data[player_index_y_side_one][player_index_x_front] != 0 or level_data[player_index_y_side_two][player_index_x_front] != 0:
 				player_x = (player_index_x_back*tile_size_x)+2
@@ -179,7 +217,9 @@ while True:
 				if player_x*tile_scale_x > (screen_width//3):
 					camera_x -= 1
 
-				print("front")
+				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size_x,tile_size_y)
+
+
 
 			if level_data[player_index_y_side_one][player_index_x_back] != 0 or level_data[player_index_y_side_two][player_index_x_back] != 0:
 				player_x = (player_index_x_front*tile_size_x)-2
@@ -187,8 +227,9 @@ while True:
 				if player_x*tile_scale_x > (screen_width//3):
 					camera_x += 1
 
-				print("back")
-	
+				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size_x,tile_size_y)
+
+
 
 
 	if selected_tile > len(image_list)-3:
