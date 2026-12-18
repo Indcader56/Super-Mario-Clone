@@ -22,26 +22,26 @@ def get_image(sheet, frame_x, frame_y, width, height, scale_x, scale_y, color):
 
 	return image
 
-def get_player_indexes(player_x, player_y, tile_size_x, tile_size_y):
+def get_player_indexes(player_x, player_y, tile_size):
 	# Variables to define the block index that the feet inhabit
-	player_index_x_feet_one = math.floor((player_x+3)/tile_size_x)
-	player_index_x_feet_two = math.floor((player_x+12)/tile_size_x)
+	player_index_x_feet_one = math.floor((player_x+3)/tile_size)
+	player_index_x_feet_two = math.floor((player_x+12)/tile_size)
 
-	player_index_y_feet = math.floor((math.ceil(player_y)+15)/tile_size_y)-2
+	player_index_y_feet = math.floor((math.ceil(player_y)+15)/tile_size)-2
 
 	# Variables to define the block index that the head inhabit
-	player_index_x_head_one = math.floor((player_x+5)/tile_size_x)
-	player_index_x_head_two = math.floor((player_x+10)/tile_size_x)
+	player_index_x_head_one = math.floor((player_x+5)/tile_size)
+	player_index_x_head_two = math.floor((player_x+10)/tile_size)
 
-	player_index_y_head = math.floor(player_y/tile_size_y)-2
+	player_index_y_head = math.floor(player_y/tile_size)-2
 
 	# Variables to define the block index that the front(right) side of the sprite inhabits
-	player_index_y_side_one = math.floor((player_y+3)/tile_size_y)-2
-	player_index_y_side_two = math.floor((player_y+12)/tile_size_y)-2
+	player_index_y_side_one = math.floor((player_y+3)/tile_size)-2
+	player_index_y_side_two = math.floor((player_y+12)/tile_size)-2
 
-	player_index_x_front = math.floor((player_x+13)/tile_size_x)
+	player_index_x_front = math.floor((player_x+13)/tile_size)
 
-	player_index_x_back = math.floor((player_x+2)/tile_size_x)
+	player_index_x_back = math.floor((player_x+2)/tile_size)
 
 	return (player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back)
 
@@ -57,13 +57,20 @@ screen_size_x = int(game_size_x)
 screen_size_y = int(game_size_y + 2)
 
 # The size of a tile when accounting for the screen size
+if screen_width >= screen_height:
+	scaled_tile_size = screen_height/screen_size_y
+else:
+	scaled_tile_size = screen_width/screen_size_x
+
+"""
 scaled_tile_size_x = screen_width/screen_size_x
 scaled_tile_size_y = screen_height/screen_size_y
-
+"""
 
 # The scale x and y components for the tiles to properly fit a tile onto the screen
-tile_scale_x = scaled_tile_size_x/tile_size
-tile_scale_y = scaled_tile_size_y/tile_size
+
+tile_scale_x = scaled_tile_size/tile_size
+tile_scale_y = scaled_tile_size/tile_size
 
 # Level data
 level_size_x = 256
@@ -147,8 +154,8 @@ while True:
 
 	if left_click:
 		try:
-			if not math.floor(mouse_y/scaled_tile_size_y)-(screen_size_y-game_size_y) < 0:
-				level_data[math.floor(mouse_y/scaled_tile_size_y)-(screen_size_y-game_size_y)][math.floor((mouse_x+(camera_x*tile_scale_x))//scaled_tile_size_x)] = selected_tile
+			if not math.floor(mouse_y/scaled_tile_size)-(screen_size_y-game_size_y) < 0:
+				level_data[math.floor(mouse_y/scaled_tile_size)-(screen_size_y-game_size_y)][math.floor((mouse_x+(camera_x*tile_scale_x))//scaled_tile_size)] = selected_tile
 		except IndexError:
 			print("oops! Better fix that...")
 
@@ -161,7 +168,7 @@ while True:
 	# Messed up collision logic
 
 	# Calls to the function to set all the variables to the proper indexes, this is done every time a collision is resolved
-	player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size,tile_size)
+	player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
 
 
 	if not player_index_y_feet >= game_size_y:
@@ -172,7 +179,7 @@ while True:
 				player_y = ((player_index_y_head+2)*tile_size)
 				player_vel_y = 0
 
-				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size,tile_size)
+				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
 
 
 		if not player_index_y_head <= -1:
@@ -181,7 +188,7 @@ while True:
 				player_y = ((player_index_y_feet+2)*tile_size)
 				player_vel_y = 0
 
-				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size,tile_size)
+				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
 
 
 
@@ -192,7 +199,7 @@ while True:
 				if player_x*tile_scale_x > (screen_width//3):
 					camera_x -= 1
 
-				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size,tile_size)
+				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
 
 
 
@@ -202,7 +209,7 @@ while True:
 				if player_x*tile_scale_x > (screen_width//3):
 					camera_x += 1
 
-				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size,tile_size)
+				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
 
 
 
@@ -212,7 +219,7 @@ while True:
 	if selected_tile < 0:
 		selected_tile = len(image_list)-3
 
-	camera_screen_x = math.floor((camera_x*tile_scale_x)/(scaled_tile_size_x*game_size_x))
+	camera_screen_x = math.floor((camera_x*tile_scale_x)/(scaled_tile_size*game_size_x))
 
 	# Rendering
 
@@ -223,7 +230,7 @@ while True:
 		for tile_x in range(16):
 
 			tile = image_list[level_data[tile_y][tile_x+(game_size_x*camera_screen_x)]]
-			screen.blit(tile, (((tile_x*scaled_tile_size_x)-(camera_x*tile_scale_x))+(camera_screen_x*(scaled_tile_size_x*game_size_x)),(tile_y*scaled_tile_size_y)+((screen_size_y-game_size_y)*scaled_tile_size_y)))
+			screen.blit(tile, (((tile_x*scaled_tile_size)-(camera_x*tile_scale_x))+(camera_screen_x*(scaled_tile_size*game_size_x)),(tile_y*scaled_tile_size)+((screen_size_y-game_size_y)*scaled_tile_size)))
 			#if tile_y == player_index_y and tile_x == player_index_x: # TEMP
 				#screen.blit(image_list[3], (((tile_x*scaled_tile_size_x)-(camera_x*tile_scale_x))+(camera_screen_x*(scaled_tile_size_x*game_size_x)),(tile_y*scaled_tile_size_y)+((screen_size_y-game_size_y)*scaled_tile_size_y)))
 
@@ -232,16 +239,16 @@ while True:
 		for tile_y in range(13):
 			for tile_x in range(16):
 				tile = image_list[level_data[tile_y][tile_x+(game_size_x*camera_screen_x)+game_size_x]]
-				screen.blit(tile, (((tile_x*scaled_tile_size_x)-(camera_x*tile_scale_x))+(camera_screen_x*(scaled_tile_size_x*game_size_x))+(scaled_tile_size_x*game_size_x),(tile_y*scaled_tile_size_y)+((screen_size_y-game_size_y)*scaled_tile_size_y)))
+				screen.blit(tile, (((tile_x*scaled_tile_size)-(camera_x*tile_scale_x))+(camera_screen_x*(scaled_tile_size*game_size_x))+(scaled_tile_size*game_size_x),(tile_y*scaled_tile_size)+((screen_size_y-game_size_y)*scaled_tile_size)))
 
 	#Player Sprite
 	screen.blit(image_list[-2],(((player_x-camera_x)*tile_scale_x),((player_y*(tile_scale_y)))))
 
 
 	# Mouse placement thing
-	if round((mouse_y-(scaled_tile_size_y/2))/scaled_tile_size_y)*scaled_tile_size_y > 48:
-		screen.blit(image_list[selected_tile],((round((mouse_x-(scaled_tile_size_x/2))/scaled_tile_size_x)*scaled_tile_size_x)-((camera_x-(round(camera_x/tile_size)*tile_size))*tile_scale_x),round((mouse_y-(scaled_tile_size_y/2))/scaled_tile_size_y)*scaled_tile_size_y))
-		screen.blit(image_list[-1],((round((mouse_x-(scaled_tile_size_x/2))/scaled_tile_size_x)*scaled_tile_size_x)-((camera_x-(round(camera_x/tile_size)*tile_size))*tile_scale_x),round((mouse_y-(scaled_tile_size_y/2))/scaled_tile_size_y)*scaled_tile_size_y))
+	if round((mouse_y-(scaled_tile_size/2))/scaled_tile_size)*scaled_tile_size > 48:
+		screen.blit(image_list[selected_tile],((round((mouse_x-(scaled_tile_size/2))/scaled_tile_size)*scaled_tile_size)-((camera_x-(round(camera_x/tile_size)*tile_size))*tile_scale_x),round((mouse_y-(scaled_tile_size/2))/scaled_tile_size)*scaled_tile_size))
+		screen.blit(image_list[-1],((round((mouse_x-(scaled_tile_size/2))/scaled_tile_size)*scaled_tile_size)-((camera_x-(round(camera_x/tile_size)*tile_size))*tile_scale_x),round((mouse_y-(scaled_tile_size/2))/scaled_tile_size)*scaled_tile_size))
 		
 
 	pygame.display.flip()
