@@ -57,14 +57,13 @@ screen_size_x = int(game_size_x)
 screen_size_y = int(game_size_y + 2)
 
 # The size of a tile when accounting for the screen size
-if screen_width >= screen_height:
+# GOTTA CHECK THIS
+if screen_width >= screen_height + (screen_height/screen_size_y):
 	scaled_tile_size = screen_height/screen_size_y
 else:
 	scaled_tile_size = screen_width/screen_size_x
-
-
+print(scaled_tile_size)
 # The scale factor of a tile
-
 tile_scale_factor = scaled_tile_size/tile_size
 
 # Level data
@@ -88,6 +87,7 @@ player_acc_y = 480
 d_pressed = False
 a_pressed = False
 left_click = False
+
 
 
 # Grabs all the images from the spritesheet beforehand
@@ -205,7 +205,6 @@ while True:
 					camera_x += 1
 
 				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
-
 
 
 
