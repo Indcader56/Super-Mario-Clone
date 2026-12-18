@@ -46,8 +46,7 @@ def get_player_indexes(player_x, player_y, tile_size_x, tile_size_y):
 	return (player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back)
 
 # The size of one individual tile
-tile_size_x = 16
-tile_size_y = 16
+tile_size = 16
 
 # The size of the actual game world (not including the ui and in tiles)
 game_size_x = 16
@@ -63,8 +62,8 @@ scaled_tile_size_y = screen_height/screen_size_y
 
 
 # The scale x and y components for the tiles to properly fit a tile onto the screen
-tile_scale_x = scaled_tile_size_x/tile_size_x
-tile_scale_y = scaled_tile_size_y/tile_size_y
+tile_scale_x = scaled_tile_size_x/tile_size
+tile_scale_y = scaled_tile_size_y/tile_size
 
 # Level data
 level_size_x = 256
@@ -90,7 +89,7 @@ left_click = False
 
 
 # Grabs all the images from the spritesheet beforehand
-image_list = [get_image(block_sheet, i,0,tile_size_x,tile_size_y,tile_scale_x,tile_scale_y,None).convert_alpha() for i in range(14)]
+image_list = [get_image(block_sheet, i,0,tile_size,tile_size,tile_scale_x,tile_scale_y,None).convert_alpha() for i in range(14)]
 selected_tile = 0
 
 while True:
@@ -156,37 +155,13 @@ while True:
 	# Camera bounds
 	if camera_x < 0:
 		camera_x = 0
-	if camera_x > (level_size_x*tile_size_x)-(game_size_x*tile_size_x):
-		camera_x = (level_size_x*tile_size_x)-(game_size_x*tile_size_x)
+	if camera_x > (level_size_x*tile_size)-(game_size_x*tile_size):
+		camera_x = (level_size_x*tile_size)-(game_size_x*tile_size)
 
 	# Messed up collision logic
 
-
-	# Got rid of this because I realized we need to update the index values after resolving a possible collision
-	"""
-	# Variables to define the block index that the feet inhabit
-	player_index_x_feet_one = math.floor((player_x+3)/tile_size_x)
-	player_index_x_feet_two = math.floor((player_x+12)/tile_size_x)
-
-	player_index_y_feet = math.floor((math.ceil(player_y)+15)/tile_size_y)-2
-
-	# Variables to define the block index that the head inhabit
-	player_index_x_head_one = math.floor((player_x+5)/tile_size_x)
-	player_index_x_head_two = math.floor((player_x+10)/tile_size_x)
-
-	player_index_y_head = math.floor(player_y/tile_size_y)-2
-
-	# Variables to define the block index that the front(right) side of the sprite inhabits
-	player_index_y_side_one = math.floor((player_y+3)/tile_size_y)-2
-	player_index_y_side_two = math.floor((player_y+12)/tile_size_y)-2
-
-	player_index_x_front = math.floor((player_x+13)/tile_size_x)
-
-	player_index_x_back = math.floor((player_x+2)/tile_size_x)
-	"""
-
 	# Calls to the function to set all the variables to the proper indexes, this is done every time a collision is resolved
-	player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size_x,tile_size_y)
+	player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size,tile_size)
 
 
 	if not player_index_y_feet >= game_size_y:
@@ -194,40 +169,40 @@ while True:
 		# y-axis collision
 		if not player_index_y_head <= -1 or player_index_y_feet == 0:
 			if level_data[player_index_y_feet][player_index_x_feet_one] != 0 or level_data[player_index_y_feet][player_index_x_feet_two] != 0:
-				player_y = ((player_index_y_head+2)*tile_size_y)
+				player_y = ((player_index_y_head+2)*tile_size)
 				player_vel_y = 0
 
-				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size_x,tile_size_y)
+				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size,tile_size)
 
 
 		if not player_index_y_head <= -1:
 
 			if level_data[player_index_y_head][player_index_x_head_one] != 0 or level_data[player_index_y_head][player_index_x_head_two] != 0:
-				player_y = ((player_index_y_feet+2)*tile_size_y)
+				player_y = ((player_index_y_feet+2)*tile_size)
 				player_vel_y = 0
 
-				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size_x,tile_size_y)
+				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size,tile_size)
 
 
 
 			# x-axis collision
 			if level_data[player_index_y_side_one][player_index_x_front] != 0 or level_data[player_index_y_side_two][player_index_x_front] != 0:
-				player_x = (player_index_x_back*tile_size_x)+2
+				player_x = (player_index_x_back*tile_size)+2
 
 				if player_x*tile_scale_x > (screen_width//3):
 					camera_x -= 1
 
-				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size_x,tile_size_y)
+				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size,tile_size)
 
 
 
 			if level_data[player_index_y_side_one][player_index_x_back] != 0 or level_data[player_index_y_side_two][player_index_x_back] != 0:
-				player_x = (player_index_x_front*tile_size_x)-2
+				player_x = (player_index_x_front*tile_size)-2
 
 				if player_x*tile_scale_x > (screen_width//3):
 					camera_x += 1
 
-				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size_x,tile_size_y)
+				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size,tile_size)
 
 
 
@@ -265,8 +240,8 @@ while True:
 
 	# Mouse placement thing
 	if round((mouse_y-(scaled_tile_size_y/2))/scaled_tile_size_y)*scaled_tile_size_y > 48:
-		screen.blit(image_list[selected_tile],((round((mouse_x-(scaled_tile_size_x/2))/scaled_tile_size_x)*scaled_tile_size_x)-((camera_x-(round(camera_x/tile_size_x)*tile_size_x))*tile_scale_x),round((mouse_y-(scaled_tile_size_y/2))/scaled_tile_size_y)*scaled_tile_size_y))
-		screen.blit(image_list[-1],((round((mouse_x-(scaled_tile_size_x/2))/scaled_tile_size_x)*scaled_tile_size_x)-((camera_x-(round(camera_x/tile_size_x)*tile_size_x))*tile_scale_x),round((mouse_y-(scaled_tile_size_y/2))/scaled_tile_size_y)*scaled_tile_size_y))
+		screen.blit(image_list[selected_tile],((round((mouse_x-(scaled_tile_size_x/2))/scaled_tile_size_x)*scaled_tile_size_x)-((camera_x-(round(camera_x/tile_size)*tile_size))*tile_scale_x),round((mouse_y-(scaled_tile_size_y/2))/scaled_tile_size_y)*scaled_tile_size_y))
+		screen.blit(image_list[-1],((round((mouse_x-(scaled_tile_size_x/2))/scaled_tile_size_x)*scaled_tile_size_x)-((camera_x-(round(camera_x/tile_size)*tile_size))*tile_scale_x),round((mouse_y-(scaled_tile_size_y/2))/scaled_tile_size_y)*scaled_tile_size_y))
 		
 
 	pygame.display.flip()
