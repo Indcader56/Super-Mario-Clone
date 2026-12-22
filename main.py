@@ -87,7 +87,6 @@ player_acc_y = 480
 
 d_pressed = False
 a_pressed = False
-space_pressed = False
 left_click = False
 
 
@@ -98,6 +97,8 @@ selected_tile = 0
 # Wile is a variable that allows the player to jump even if off a block as long as the value is greater than zero
 wile = 0
 
+wile_space = 0
+
 while True:
 	# Grabs the mouse x and y
 	mouse_x = pygame.mouse.get_pos()[0]
@@ -106,7 +107,7 @@ while True:
 	past_player_x = float(player_x)
 	past_player_y = float(player_y)
 
-	dt = clock.tick(60)/1000
+	dt = clock.tick(120)/1000
 
 	# Stops the delta time from accumlating while moving/scaling the window
 	dt = min(dt, 0.05)
@@ -124,7 +125,6 @@ while True:
 			if event.key == pygame.K_q:
 				selected_tile -= 1
 			if event.key == pygame.K_SPACE:
-				space_pressed = True
 				if round(player_vel_y) == 0 or wile > 0 and not round(player_vel_y) < 0:
 					player_vel_y -= 228
 		if event.type == pygame.KEYUP:
@@ -132,8 +132,6 @@ while True:
 				d_pressed = False
 			if event.key == pygame.K_a:
 				a_pressed = False
-			if event.key == pygame.K_SPACE:
-				space_pressed = False
 		if event.type == pygame.MOUSEBUTTONDOWN:
 			left_click = True
 		if event.type == pygame.MOUSEBUTTONUP:
@@ -144,6 +142,12 @@ while True:
 
 	if wile < 0:
 		wile = 0
+
+
+	wile_space -= 1
+
+	if wile_space < 0:
+		wile_space = 0
 
 	player_x += player_vel_x * dt
 
@@ -166,13 +170,8 @@ while True:
 			camera_vel_x = float(player_vel_x)
 		player_vel_x -= player_acc_x * dt
 	else:
-		player_vel_x = player_vel_x * .95
-		camera_vel_x = camera_vel_x * .95
-
-	if space_pressed:
-		if round(player_vel_y) == 0 or wile > 0 and not round(player_vel_y) < 0:
-			player_vel_y -= 228
-
+		player_vel_x *= .95
+		camera_vel_x *= .95
 
 	if player_vel_x > 100:
 		player_vel_x = 100
