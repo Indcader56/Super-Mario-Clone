@@ -18,6 +18,8 @@ clock = pygame.time.Clock()
 
 block_sheet = pygame.image.load("assents.png")
 
+mario_sheet = pygame.image.load("mario.png")
+
 # Used for spritesheets and animation (Credits to Coding with Russ)
 def get_image(sheet, frame_x, frame_y, width, height, scale_x, scale_y, color):
 	image = pygame.Surface((width, height), pygame.SRCALPHA)
@@ -98,11 +100,14 @@ direction = 1
 
 
 # Grabs all the images from the spritesheet beforehand
-image_list = [get_image(block_sheet, i,0,tile_size,tile_size,1,1,None).convert_alpha() for i in range(15)]
+image_list = [get_image(block_sheet, i,0,tile_size,tile_size,1,1,None).convert_alpha() for i in range(13)]
 
-# Adds the images for flipped mario when going left
-image_list.append(pygame.transform.flip(image_list[-2], True, False))
-image_list.append(pygame.transform.flip(image_list[-2], True, False))
+# Grabs all the mario images and splits them into a list
+mario_list = [get_image(mario_sheet, i,0,tile_size,tile_size,1,1,None).convert_alpha() for i in range(5)]
+
+# Adds left facing mario sprites
+for i in range(5):
+	mario_list.append(pygame.transform.flip(mario_list[i], True, False))
 
 selected_tile = 0
 
@@ -227,21 +232,21 @@ while True:
 		# y-axis collision
 		if not player_index_y_head <= -1 or player_index_y_feet == 0:
 			if level_data[player_index_y_feet][player_index_x_feet_one] != 0 or level_data[player_index_y_feet][player_index_x_feet_two] != 0:
+				jump = False
 				player_y = ((player_index_y_head+2)*tile_size)
 				player_vel_y = 0
 
 				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
 
-				jump = False
 
 		if not player_index_y_head <= -1:
 
 			if level_data[player_index_y_head][player_index_x_head_one] != 0 or level_data[player_index_y_head][player_index_x_head_two] != 0:
+				jump = False
 				player_y = ((player_index_y_feet+2)*tile_size)
 				player_vel_y = 0
 
 				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
-
 
 
 			# x-axis collision
@@ -296,20 +301,20 @@ while True:
 	#Player Sprite
 	if direction == 0:
 		if jump:
-			screen.blit(image_list[-1],(((player_x-camera_x)),((player_y))))
+			screen.blit(mario_list[6],(((player_x-camera_x)),((player_y))))
 		else:
-			screen.blit(image_list[-2],(((player_x-camera_x)),((player_y))))
+			screen.blit(mario_list[5],(((player_x-camera_x)),((player_y))))
 	elif direction == 1:
 		if jump:
-			screen.blit(image_list[-3],(((player_x-camera_x)),((player_y))))
+			screen.blit(mario_list[1],(((player_x-camera_x)),((player_y))))
 		else:
-			screen.blit(image_list[-4],(((player_x-camera_x)),((player_y))))
+			screen.blit(mario_list[0],(((player_x-camera_x)),((player_y))))
 	
 
 	# Mouse placement thing
 	if round((mouse_y-(tile_size/2))/tile_size)*tile_size > tile_size*((screen_size_y-game_size_y)-1):
 		screen.blit(image_list[selected_tile],((round((mouse_x-(tile_size/2))/tile_size)*tile_size)-((camera_x-(round(camera_x/tile_size)*tile_size))),round((mouse_y-(tile_size/2))/tile_size)*tile_size))
-		screen.blit(image_list[-5],((round((mouse_x-(tile_size/2))/tile_size)*tile_size)-((camera_x-(round(camera_x/tile_size)*tile_size))),round((mouse_y-(tile_size/2))/tile_size)*tile_size))
+		screen.blit(image_list[-1],((round((mouse_x-(tile_size/2))/tile_size)*tile_size)-((camera_x-(round(camera_x/tile_size)*tile_size))),round((mouse_y-(tile_size/2))/tile_size)*tile_size))
 
 
 	pygame.display.flip()
