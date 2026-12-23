@@ -92,9 +92,18 @@ space_pressed = False
 shift_pressed = False
 left_click = False
 
+jump = False
+
+direction = 1
+
 
 # Grabs all the images from the spritesheet beforehand
-image_list = [get_image(block_sheet, i,0,tile_size,tile_size,1,1,None).convert_alpha() for i in range(14)]
+image_list = [get_image(block_sheet, i,0,tile_size,tile_size,1,1,None).convert_alpha() for i in range(15)]
+
+# Adds the images for flipped mario when going left
+image_list.append(pygame.transform.flip(image_list[-2], True, False))
+image_list.append(pygame.transform.flip(image_list[-2], True, False))
+
 selected_tile = 0
 
 while True:
@@ -125,6 +134,7 @@ while True:
 			if event.key == pygame.K_SPACE:
 				space_pressed = True
 				player_vel_y -= 130 + abs(player_vel_x/10)
+				jump = True
 			if event.key == pygame.K_LSHIFT:
 				shift_pressed = True
 
@@ -166,10 +176,14 @@ while True:
 			camera_vel_x = float(player_vel_x)
 		player_vel_x += player_acc_x * dt
 
+		direction = 1
+
 	if a_pressed:
 		if player_x > (screen_width//2.3):
 			camera_vel_x = float(player_vel_x)
 		player_vel_x -= player_acc_x * dt
+
+		direction = 0
 
 	if not a_pressed and not d_pressed:
 		player_vel_x *= .95
@@ -217,6 +231,8 @@ while True:
 				player_vel_y = 0
 
 				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
+
+				jump = False
 
 		if not player_index_y_head <= -1:
 
@@ -275,14 +291,25 @@ while True:
 			for tile_x in range(16):
 				tile = image_list[level_data[tile_y][tile_x+(game_size_x*camera_screen_x)+game_size_x]]
 				screen.blit(tile, (((tile_x*tile_size)-(camera_x))+(camera_screen_x*(tile_size*game_size_x))+(tile_size*game_size_x),(tile_y*tile_size)+((screen_size_y-game_size_y)*tile_size)))
+
 	
 	#Player Sprite
-	screen.blit(image_list[-2],(((player_x-camera_x)),((player_y))))
+	if direction == 0:
+		if jump:
+			screen.blit(image_list[-1],(((player_x-camera_x)),((player_y))))
+		else:
+			screen.blit(image_list[-2],(((player_x-camera_x)),((player_y))))
+	elif direction == 1:
+		if jump:
+			screen.blit(image_list[-3],(((player_x-camera_x)),((player_y))))
+		else:
+			screen.blit(image_list[-4],(((player_x-camera_x)),((player_y))))
+	
 
 	# Mouse placement thing
 	if round((mouse_y-(tile_size/2))/tile_size)*tile_size > tile_size*((screen_size_y-game_size_y)-1):
 		screen.blit(image_list[selected_tile],((round((mouse_x-(tile_size/2))/tile_size)*tile_size)-((camera_x-(round(camera_x/tile_size)*tile_size))),round((mouse_y-(tile_size/2))/tile_size)*tile_size))
-		screen.blit(image_list[-1],((round((mouse_x-(tile_size/2))/tile_size)*tile_size)-((camera_x-(round(camera_x/tile_size)*tile_size))),round((mouse_y-(tile_size/2))/tile_size)*tile_size))
+		screen.blit(image_list[-5],((round((mouse_x-(tile_size/2))/tile_size)*tile_size)-((camera_x-(round(camera_x/tile_size)*tile_size))),round((mouse_y-(tile_size/2))/tile_size)*tile_size))
 
 
 	pygame.display.flip()
