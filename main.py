@@ -62,7 +62,6 @@ screen_size_x = int(game_size_x)
 screen_size_y = int(game_size_y + 2)
 
 
-
 # Level data
 level_size_x = 256
 level_size_y = int(game_size_y)
@@ -82,22 +81,21 @@ player_vel_y = 0
 
 # -480
 player_acc_x = 200
+
+# Gravity changes 
 player_acc_y = 480
 
 
 d_pressed = False
 a_pressed = False
+space_pressed = False
+shift_pressed = False
 left_click = False
 
 
 # Grabs all the images from the spritesheet beforehand
 image_list = [get_image(block_sheet, i,0,tile_size,tile_size,1,1,None).convert_alpha() for i in range(14)]
 selected_tile = 0
-
-# Wile is a variable that allows the player to jump even if off a block as long as the value is greater than zero
-wile = 0
-
-wile_space = 0
 
 while True:
 	# Grabs the mouse x and y
@@ -107,11 +105,11 @@ while True:
 	past_player_x = float(player_x)
 	past_player_y = float(player_y)
 
-	dt = clock.tick(120)/1000
+	dt = clock.tick(60)/1000
 
 	# Stops the delta time from accumlating while moving/scaling the window
 	dt = min(dt, 0.05)
-	print(player_vel_y)
+
 	for event in pygame.event.get():
 		if event.type == pygame.QUIT:
 			pygame.quit()
@@ -125,30 +123,33 @@ while True:
 			if event.key == pygame.K_q:
 				selected_tile -= 1
 			if event.key == pygame.K_SPACE:
-				if round(player_vel_y) == 0 or wile > 0 and not round(player_vel_y) < 0:
-					player_vel_y -= 228
+				space_pressed = True
+				player_vel_y -= 130 + abs(player_vel_x/10)
+			if event.key == pygame.K_LSHIFT:
+				shift_pressed = True
+
 		if event.type == pygame.KEYUP:
 			if event.key == pygame.K_d:
 				d_pressed = False
 			if event.key == pygame.K_a:
 				a_pressed = False
+			if event.key == pygame.K_SPACE:
+				space_pressed = False
+			if event.key == pygame.K_LSHIFT:
+				shift_pressed = False
+
 		if event.type == pygame.MOUSEBUTTONDOWN:
 			left_click = True
 		if event.type == pygame.MOUSEBUTTONUP:
 			left_click = False
 
-	# Changes the wile value and sets it to zero if its less than 0
-	wile -= 1
+	if space_pressed and not player_vel_y > 0:
+		player_acc_y = 160
+	else:
+		player_acc_y = 1440
 
-	if wile < 0:
-		wile = 0
 
-
-	wile_space -= 1
-
-	if wile_space < 0:
-		wile_space = 0
-
+	# Player physics along the x axis
 	player_x += player_vel_x * dt
 
 	camera_x += camera_vel_x * dt
@@ -161,22 +162,29 @@ while True:
 
 	# Moves the player to the left or right if pressing/holding a button
 	if d_pressed:
-		if player_x > (screen_width//3):
+		if player_x > (screen_width//2.3):
 			camera_vel_x = float(player_vel_x)
 		player_vel_x += player_acc_x * dt
 
-	elif a_pressed:
-		if player_x > (screen_width//3):
+	if a_pressed:
+		if player_x > (screen_width//2.3):
 			camera_vel_x = float(player_vel_x)
 		player_vel_x -= player_acc_x * dt
-	else:
+
+	if not a_pressed and not d_pressed:
 		player_vel_x *= .95
 		camera_vel_x *= .95
 
-	if player_vel_x > 100:
-		player_vel_x = 100
-	if player_vel_x < -100:
-		player_vel_x = -100
+	if shift_pressed:
+		if player_vel_x > 150:
+			player_vel_x = 150
+		if player_vel_x < -150:
+			player_vel_x = -150
+	else:
+		if player_vel_x > 90:
+			player_vel_x = 90
+		if player_vel_x < -90:
+			player_vel_x = -90
 
 
 
@@ -210,8 +218,6 @@ while True:
 
 				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
 
-				wile = 10
-
 		if not player_index_y_head <= -1:
 
 			if level_data[player_index_y_head][player_index_x_head_one] != 0 or level_data[player_index_y_head][player_index_x_head_two] != 0:
@@ -227,7 +233,7 @@ while True:
 				player_x = (player_index_x_back*tile_size)+2
 				player_vel_x = 0
 
-				if player_x > (screen_width//3):
+				if player_x > (screen_width//2.3):
 					camera_vel_x = float(player_vel_x)
 
 				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
@@ -238,7 +244,7 @@ while True:
 				player_x = (player_index_x_front*tile_size)-2
 				player_vel_x = 0
 
-				if player_x > (screen_width//3):
+				if player_x > (screen_width//2.3):
 					camera_vel_x = float(player_vel_x)
 
 				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
