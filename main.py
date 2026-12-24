@@ -111,6 +111,8 @@ for i in range(5):
 
 selected_tile = 0
 
+frame = 0
+
 while True:
 	# Grabs the mouse x and y
 	mouse_x = pygame.mouse.get_pos()[0]
@@ -303,12 +305,27 @@ while True:
 		if jump:
 			screen.blit(mario_list[6],(((player_x-camera_x)),((player_y))))
 		else:
-			screen.blit(mario_list[5],(((player_x-camera_x)),((player_y))))
+			#screen.blit(mario_list[5],(((player_x-camera_x)),((player_y))))
+			if a_pressed:
+				screen.blit(mario_list[math.floor((frame*6)+7)],(((player_x-camera_x)),((player_y))))
+				frame += dt
+				if frame > .5:
+					frame = 0
+			else:
+				frame = 0
+				screen.blit(mario_list[5],(((player_x-camera_x)),((player_y))))
 	elif direction == 1:
 		if jump:
 			screen.blit(mario_list[1],(((player_x-camera_x)),((player_y))))
 		else:
-			screen.blit(mario_list[0],(((player_x-camera_x)),((player_y))))
+			if d_pressed:
+				screen.blit(mario_list[math.floor((frame*6)+2)],(((player_x-camera_x)),((player_y))))
+				frame += dt
+				if frame > .5:
+					frame = 0
+			else:
+				frame = 0
+				screen.blit(mario_list[0],(((player_x-camera_x)),((player_y))))
 	
 
 	# Mouse placement thing
