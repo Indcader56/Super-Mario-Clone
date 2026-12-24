@@ -99,19 +99,25 @@ jump = False
 direction = 1
 
 
+
 # Grabs all the images from the spritesheet beforehand
 image_list = [get_image(block_sheet, i,0,tile_size,tile_size,1,1,None).convert_alpha() for i in range(13)]
 
 # Grabs all the mario images and splits them into a list
-mario_list = [get_image(mario_sheet, i,0,tile_size,tile_size,1,1,None).convert_alpha() for i in range(5)]
-
-# Adds left facing mario sprites
-for i in range(5):
-	mario_list.append(pygame.transform.flip(mario_list[i], True, False))
+mario_list = [get_image(mario_sheet, i,0,tile_size,tile_size,1,1,None).convert_alpha() for i in range(6)]
 
 selected_tile = 0
 
 frame = 0
+
+player_state = "Idle"
+
+states = {
+	"Idle": (mario_list[0],),
+	"Jumping": (mario_list[1],),
+	"Running": (mario_list[2],mario_list[3],mario_list[4]),
+	"Turning": (mario_list[5],)
+}
 
 while True:
 	# Grabs the mouse x and y
@@ -183,19 +189,18 @@ while True:
 			camera_vel_x = float(player_vel_x)
 		player_vel_x += player_acc_x * dt
 
-		direction = 1
-
 	if a_pressed:
 		if player_x > (screen_width//2.3):
 			camera_vel_x = float(player_vel_x)
 		player_vel_x -= player_acc_x * dt
 
-		direction = 0
 
+	# Friction calculations
 	if not a_pressed and not d_pressed:
 		player_vel_x *= .95
 		camera_vel_x *= .95
 
+	# Code to keep the player at a certain speed depending on if the player is running or walking
 	if shift_pressed:
 		if player_vel_x > 150:
 			player_vel_x = 150
@@ -207,7 +212,12 @@ while True:
 		if player_vel_x < -90:
 			player_vel_x = -90
 
-
+	# Changes the direction of the player based on which direction is he accelerating
+	if player_vel_x < 0:
+		direction = 0
+	else:
+		direction = 1
+	
 
 	# Places blocks with the left click button
 	if left_click:
@@ -274,10 +284,10 @@ while True:
 
 
 
-	if selected_tile > len(image_list)-3:
+	if selected_tile > len(image_list)-2:
 		selected_tile = 0
 	if selected_tile < 0:
-		selected_tile = len(image_list)-3
+		selected_tile = len(image_list)-2
 
 	camera_screen_x = math.floor((camera_x)/(tile_size*game_size_x))
 
@@ -299,33 +309,25 @@ while True:
 				tile = image_list[level_data[tile_y][tile_x+(game_size_x*camera_screen_x)+game_size_x]]
 				screen.blit(tile, (((tile_x*tile_size)-(camera_x))+(camera_screen_x*(tile_size*game_size_x))+(tile_size*game_size_x),(tile_y*tile_size)+((screen_size_y-game_size_y)*tile_size)))
 
-	
+	if jump:
+		player_state = "Jumping"
+	elif player_vel_x > 0 and a_pressed or player_vel_x < 0 and d_pressed:
+		player_state = "Turning"
+	elif round(abs(player_vel_x)) > 5:
+		player_state = "Running"
+	else:
+		player_state = "Idle"
+
+
 	#Player Sprite
-	if direction == 0:
-		if jump:
-			screen.blit(mario_list[6],(((player_x-camera_x)),((player_y))))
-		else:
-			#screen.blit(mario_list[5],(((player_x-camera_x)),((player_y))))
-			if a_pressed:
-				screen.blit(mario_list[math.floor((frame*6)+7)],(((player_x-camera_x)),((player_y))))
-				frame += dt
-				if frame > .5:
-					frame = 0
-			else:
-				frame = 0
-				screen.blit(mario_list[5],(((player_x-camera_x)),((player_y))))
-	elif direction == 1:
-		if jump:
-			screen.blit(mario_list[1],(((player_x-camera_x)),((player_y))))
-		else:
-			if d_pressed:
-				screen.blit(mario_list[math.floor((frame*6)+2)],(((player_x-camera_x)),((player_y))))
-				frame += dt
-				if frame > .5:
-					frame = 0
-			else:
-				frame = 0
-				screen.blit(mario_list[0],(((player_x-camera_x)),((player_y))))
+	frame += dt * (round(abs(player_vel_x/15))+1)
+	if frame > len(states[player_state]):
+		frame = 0
+
+	if direction == 1:
+		screen.blit(states[player_state][math.floor(frame)],(((player_x-camera_x)),((player_y))))
+	else:
+		screen.blit(pygame.transform.flip(states[player_state][math.floor(frame)],True,False),(((player_x-camera_x)),((player_y))))
 	
 
 	# Mouse placement thing
