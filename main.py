@@ -104,7 +104,7 @@ direction = 1
 image_list = [get_image(block_sheet, i,0,tile_size,tile_size,1,1,None).convert_alpha() for i in range(13)]
 
 # Grabs all the mario images and splits them into a list
-mario_list = [get_image(mario_sheet, i,0,tile_size,tile_size,1,1,None).convert_alpha() for i in range(6)]
+mario_list = [get_image(mario_sheet, i,0,tile_size,tile_size,1,1,None).convert_alpha() for i in range(7)]
 
 selected_tile = 0
 
@@ -116,7 +116,8 @@ states = {
 	"Idle": (mario_list[0],),
 	"Jumping": (mario_list[1],),
 	"Running": (mario_list[2],mario_list[3],mario_list[4]),
-	"Turning": (mario_list[5],)
+	"Turning": (mario_list[5],),
+	"Dead": (mario_list[6],)
 }
 
 while True:
@@ -168,6 +169,8 @@ while True:
 
 	if space_pressed and not player_vel_y > 0:
 		player_acc_y = 160
+	elif player_state == "Dead":
+		player_acc_y = 300
 	else:
 		player_acc_y = 1440
 
@@ -238,49 +241,49 @@ while True:
 	# Calls to the function to set all the indexes to the proper values based off the current position of the player, this is done every time a collision is resolved
 	player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
 
+	if not player_state == "Dead":
+		if not player_index_y_feet >= game_size_y:
 
-	if not player_index_y_feet >= game_size_y:
+			# y-axis collision
+			if not player_index_y_head <= -1 or player_index_y_feet == 0:
+				if level_data[player_index_y_feet][player_index_x_feet_one] != 0 or level_data[player_index_y_feet][player_index_x_feet_two] != 0:
+					jump = False
+					player_y = ((player_index_y_head+2)*tile_size)
+					player_vel_y = 0
 
-		# y-axis collision
-		if not player_index_y_head <= -1 or player_index_y_feet == 0:
-			if level_data[player_index_y_feet][player_index_x_feet_one] != 0 or level_data[player_index_y_feet][player_index_x_feet_two] != 0:
-				jump = False
-				player_y = ((player_index_y_head+2)*tile_size)
-				player_vel_y = 0
-
-				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
-
-
-		if not player_index_y_head <= -1:
-
-			if level_data[player_index_y_head][player_index_x_head_one] != 0 or level_data[player_index_y_head][player_index_x_head_two] != 0:
-				jump = False
-				player_y = ((player_index_y_feet+2)*tile_size)
-				player_vel_y = 0
-
-				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
+					player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
 
 
-			# x-axis collision
-			if level_data[player_index_y_side_one][player_index_x_front] != 0 or level_data[player_index_y_side_two][player_index_x_front] != 0:
-				player_x = (player_index_x_back*tile_size)+2
-				player_vel_x = 0
+			if not player_index_y_head <= -1:
 
-				if player_x > (screen_width//2.3):
-					camera_vel_x = float(player_vel_x)
+				if level_data[player_index_y_head][player_index_x_head_one] != 0 or level_data[player_index_y_head][player_index_x_head_two] != 0:
 
-				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
+					player_y = ((player_index_y_feet+2)*tile_size)
+					player_vel_y = 0
 
+					player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
 
 
-			if level_data[player_index_y_side_one][player_index_x_back] != 0 or level_data[player_index_y_side_two][player_index_x_back] != 0:
-				player_x = (player_index_x_front*tile_size)-2
-				player_vel_x = 0
+				# x-axis collision
+				if level_data[player_index_y_side_one][player_index_x_front] != 0 or level_data[player_index_y_side_two][player_index_x_front] != 0:
+					player_x = (player_index_x_back*tile_size)+2
+					player_vel_x = 0
 
-				if player_x > (screen_width//2.3):
-					camera_vel_x = float(player_vel_x)
+					if player_x > (screen_width//2.3):
+						camera_vel_x = float(player_vel_x)
 
-				player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
+					player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
+
+
+
+				if level_data[player_index_y_side_one][player_index_x_back] != 0 or level_data[player_index_y_side_two][player_index_x_back] != 0:
+					player_x = (player_index_x_front*tile_size)-2
+					player_vel_x = 0
+
+					if player_x > (screen_width//2.3):
+						camera_vel_x = float(player_vel_x)
+
+					player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
 
 
 
@@ -309,16 +312,21 @@ while True:
 				tile = image_list[level_data[tile_y][tile_x+(game_size_x*camera_screen_x)+game_size_x]]
 				screen.blit(tile, (((tile_x*tile_size)-(camera_x))+(camera_screen_x*(tile_size*game_size_x))+(tile_size*game_size_x),(tile_y*tile_size)+((screen_size_y-game_size_y)*tile_size)))
 
-	if jump:
-		player_state = "Jumping"
-	elif player_vel_x > 0 and a_pressed or player_vel_x < 0 and d_pressed:
-		player_state = "Turning"
-	elif round(abs(player_vel_x)) > 5:
-		player_state = "Running"
-	else:
-		player_state = "Idle"
+	if not player_state == "Dead":
+		if jump:
+			player_state = "Jumping"
+		elif player_vel_x > 0 and a_pressed or player_vel_x < 0 and d_pressed:
+			player_state = "Turning"
+		elif round(abs(player_vel_x)) > 5:
+			player_state = "Running"
+		else:
+			player_state = "Idle"
 
+	if player_y > (screen_size_y*tile_size) and not player_state == "Dead":
+		player_state = "Dead"
+		player_vel_y = -270
 
+	print(player_state)
 	#Player Sprite
 	frame += dt * (round(abs(player_vel_x/15))+1)
 	if frame > len(states[player_state]):
