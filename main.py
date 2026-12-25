@@ -265,8 +265,6 @@ while True:
 		player_x = (level_size_x*tile_size)-tile_size
 
 
-	print(player_x,(level_size_x*tile_size))
-
 	# Messed up collision logic
 
 	# Calls to the function to set all the indexes to the proper values based off the current position of the player, this is done every time a collision is resolved
@@ -297,15 +295,15 @@ while True:
 
 				# x-axis collision
 
-				if not player_index_x_front >= level_size_x:
-					if level_data[player_index_y_side_one][player_index_x_front] != 0 or level_data[player_index_y_side_two][player_index_x_front] != 0:
-						player_x = (player_index_x_back*tile_size)+2
-						player_vel_x = 0
 
-						if player_x > (screen_width//2.3):
-							camera_vel_x = float(player_vel_x)
+				if level_data[player_index_y_side_one][player_index_x_front] != 0 or level_data[player_index_y_side_two][player_index_x_front] != 0:
+					player_x = (player_index_x_back*tile_size)+2
+					player_vel_x = 0
 
-						player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
+					if player_x > (screen_width//2.3):
+						camera_vel_x = float(player_vel_x)
+
+					player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
 
 
 
