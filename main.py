@@ -188,32 +188,55 @@ while True:
 
 	# Moves the player to the left or right if pressing/holding a button
 	if d_pressed:
-		if player_x > (screen_width//2.3):
-			camera_vel_x = float(player_vel_x)
-		player_vel_x += player_acc_x * dt
+
+		# When walking, mario will turn around immediatly but when any faster he will have to slow himself down
+		if player_vel_x < 0 and player_vel_x >= -90:
+			player_vel_x = 0
+		else:
+			player_vel_x += player_acc_x * dt
 
 	if a_pressed:
-		if player_x > (screen_width//2.3):
-			camera_vel_x = float(player_vel_x)
-		player_vel_x -= player_acc_x * dt
+
+		# When walking, mario will turn around immediatly but when any faster he will have to slow himself down
+		if player_vel_x > 0 and player_vel_x <= 90:
+			player_vel_x = 0
+		else:
+			player_vel_x -= player_acc_x * dt
 
 
 	# Friction calculations
 	if not a_pressed and not d_pressed:
-		player_vel_x *= .95
-		camera_vel_x *= .95
+		player_vel_x /= 1.04
 
-	# Code to keep the player at a certain speed depending on if the player is running or walking
-	if shift_pressed:
-		if player_vel_x > 150:
-			player_vel_x = 150
-		if player_vel_x < -150:
-			player_vel_x = -150
-	else:
-		if player_vel_x > 90:
-			player_vel_x = 90
-		if player_vel_x < -90:
-			player_vel_x = -90
+		# Fixes the issue where despite there being frictional force the player still slightly acclerates
+		# Theres probably a better way to do this
+		if player_vel_x > 80 and player_vel_x < 90:
+			player_vel_x = 80
+		if player_vel_x < -80 and player_vel_x > -90:
+			player_vel_x = -80
+
+	
+		
+	if not shift_pressed:
+		if a_pressed or d_pressed:
+			player_vel_x /= 1.04
+
+			# Fixes the issue where despite there being frictional force the player still slightly acclerates
+			# Theres probably a better way to do this
+			if player_vel_x > 80 and player_vel_x < 85:
+				player_vel_x = 80
+			if player_vel_x < -80 and player_vel_x > -85:
+				player_vel_x = -80
+		
+	
+	#Keeps the player at a max speed
+	if player_vel_x > 150:
+		player_vel_x = 150
+	if player_vel_x < -150:
+		player_vel_x = -150
+
+	if player_x > ((screen_size_y*tile_size)/2)-(tile_size/2) and player_x < ((level_size_x*tile_size)-((game_size_x*tile_size)/2))-(tile_size/2):
+		camera_vel_x = float(player_vel_x)
 
 	# Changes the direction of the player based on which direction is he accelerating
 	if player_vel_x < 0:
@@ -235,6 +258,14 @@ while True:
 		camera_x = 0
 	if camera_x > (level_size_x*tile_size)-(game_size_x*tile_size):
 		camera_x = (level_size_x*tile_size)-(game_size_x*tile_size)
+
+	if player_x < 0:
+		player_x = 0
+	if player_x > (level_size_x*tile_size)-tile_size:
+		player_x = (level_size_x*tile_size)-tile_size
+
+
+	print(player_x,(level_size_x*tile_size))
 
 	# Messed up collision logic
 
@@ -265,14 +296,16 @@ while True:
 
 
 				# x-axis collision
-				if level_data[player_index_y_side_one][player_index_x_front] != 0 or level_data[player_index_y_side_two][player_index_x_front] != 0:
-					player_x = (player_index_x_back*tile_size)+2
-					player_vel_x = 0
 
-					if player_x > (screen_width//2.3):
-						camera_vel_x = float(player_vel_x)
+				if not player_index_x_front >= level_size_x:
+					if level_data[player_index_y_side_one][player_index_x_front] != 0 or level_data[player_index_y_side_two][player_index_x_front] != 0:
+						player_x = (player_index_x_back*tile_size)+2
+						player_vel_x = 0
 
-					player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
+						if player_x > (screen_width//2.3):
+							camera_vel_x = float(player_vel_x)
+
+						player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
 
 
 
@@ -326,11 +359,11 @@ while True:
 		player_state = "Dead"
 		player_vel_y = -270
 
-	print(player_state)
 	#Player Sprite
-	frame += dt * (round(abs(player_vel_x/15))+1)
+	frame += dt * (round(abs(player_vel_x/10))+1)
 	if frame > len(states[player_state]):
 		frame = 0
+
 
 	if direction == 1:
 		screen.blit(states[player_state][math.floor(frame)],(((player_x-camera_x)),((player_y))))
