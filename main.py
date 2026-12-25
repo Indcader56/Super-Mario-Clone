@@ -2,7 +2,6 @@ import os
 
 os.environ["SDL_HINT_RENDER_SCALE_QUALITY"] = "1"
 
-
 import pygame
 import random
 import math
@@ -68,8 +67,7 @@ screen_size_y = int(game_size_y + 2)
 level_size_x = 256
 level_size_y = int(game_size_y)
 
-level_data = [[0 if y < 11 else 2 for x in range(level_size_x)] for y in range(level_size_y)] #[[2 for x in range(level_size_x)] for y in range(level_size_y)]
-
+level_data = [[0 if y < 11 else 2 for x in range(level_size_x)] for y in range(level_size_y)]
 # Camera position
 camera_x = 0
 camera_vel_x = 0
@@ -205,44 +203,36 @@ while True:
 
 
 	# Friction calculations
-	if not a_pressed and not d_pressed:
-		player_vel_x /= 1.04
 
-		# Fixes the issue where despite there being frictional force the player still slightly acclerates
-		# Theres probably a better way to do this
-		if player_vel_x > 80 and player_vel_x < 90:
-			player_vel_x = 80
-		if player_vel_x < -80 and player_vel_x > -90:
-			player_vel_x = -80
-
-	
-		
-	if not shift_pressed:
-		if a_pressed or d_pressed:
-			player_vel_x /= 1.04
-
-			# Fixes the issue where despite there being frictional force the player still slightly acclerates
-			# Theres probably a better way to do this
-			if player_vel_x > 80 and player_vel_x < 85:
-				player_vel_x = 80
-			if player_vel_x < -80 and player_vel_x > -85:
-				player_vel_x = -80
-		
+	if not jump:
+		if not d_pressed and not a_pressed:
+			if player_vel_x > 0:
+				player_vel_x -=1
+			if player_vel_x < 0:
+				player_vel_x +=1
 	
 	#Keeps the player at a max speed
-	if player_vel_x > 150:
-		player_vel_x = 150
-	if player_vel_x < -150:
-		player_vel_x = -150
+	if shift_pressed:
+		if player_vel_x > 150:
+			player_vel_x = 150
+		if player_vel_x < -150:
+			player_vel_x = -150
+	else:
+		if player_vel_x > 90:
+			player_vel_x = 90
+		if player_vel_x < -90:
+			player_vel_x = -90
+
 
 	if player_x > ((screen_size_y*tile_size)/2)-(tile_size/2) and player_x < ((level_size_x*tile_size)-((game_size_x*tile_size)/2))-(tile_size/2):
 		camera_vel_x = float(player_vel_x)
 
 	# Changes the direction of the player based on which direction is he accelerating
-	if player_vel_x < 0:
-		direction = 0
-	else:
-		direction = 1
+	if not jump:
+		if player_vel_x < -1:
+			direction = 0
+		elif player_vel_x > 1:
+			direction = 1
 	
 
 	# Places blocks with the left click button
@@ -300,8 +290,9 @@ while True:
 					player_x = (player_index_x_back*tile_size)+2
 					player_vel_x = 0
 
-					if player_x > (screen_width//2.3):
-						camera_vel_x = float(player_vel_x)
+					if player_x > ((screen_size_y*tile_size)/2)-(tile_size/2) and player_x < ((level_size_x*tile_size)-((game_size_x*tile_size)/2))-(tile_size/2):
+						camera_x = ((player_index_x_back*tile_size)+2)-((screen_size_x*tile_size)/2)+tile_size
+						camera_vel_x = 0
 
 					player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
 
@@ -311,8 +302,9 @@ while True:
 					player_x = (player_index_x_front*tile_size)-2
 					player_vel_x = 0
 
-					if player_x > (screen_width//2.3):
-						camera_vel_x = float(player_vel_x)
+					if player_x > ((screen_size_y*tile_size)/2)-(tile_size/2) and player_x < ((level_size_x*tile_size)-((game_size_x*tile_size)/2))-(tile_size/2):
+						camera_x = ((player_index_x_front*tile_size)-2)-((screen_size_x*tile_size)/2)+tile_size
+						camera_vel_x = 0
 
 					player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
 
@@ -343,6 +335,7 @@ while True:
 				tile = image_list[level_data[tile_y][tile_x+(game_size_x*camera_screen_x)+game_size_x]]
 				screen.blit(tile, (((tile_x*tile_size)-(camera_x))+(camera_screen_x*(tile_size*game_size_x))+(tile_size*game_size_x),(tile_y*tile_size)+((screen_size_y-game_size_y)*tile_size)))
 
+	# Determines the state of the player
 	if not player_state == "Dead":
 		if jump:
 			player_state = "Jumping"
@@ -359,9 +352,9 @@ while True:
 
 	#Player Sprite
 	frame += dt * (round(abs(player_vel_x/10))+1)
-	if frame > len(states[player_state]):
+	if math.floor(frame) > len(states[player_state])-1:
 		frame = 0
-
+	print(frame)
 
 	if direction == 1:
 		screen.blit(states[player_state][math.floor(frame)],(((player_x-camera_x)),((player_y))))
