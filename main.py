@@ -1,4 +1,5 @@
 import os
+import ast
 
 os.environ["SDL_HINT_RENDER_SCALE_QUALITY"] = "1"
 
@@ -126,6 +127,7 @@ wile = 0
 
 wile_jump = 0
 
+
 while True:
 	# Grabs the mouse x and y
 	mouse_x = pygame.mouse.get_pos()[0]
@@ -161,8 +163,33 @@ while True:
 					player_vel_y = -(130 + abs(player_vel_x/10))
 				else:
 					wile_jump = 10
+			if event.key == pygame.K_r:
+				player_x = 0
+				player_y = 0
+				camera_x = 0
+				camera_vel_x = 0 
+				player_vel_x = 0
+				player_vel_y = 0	
 			if event.key == pygame.K_LSHIFT:
 				shift_pressed = True
+
+			if event.key == pygame.K_1:
+				try:
+					level_name = input("Please enter a name to save this level to")
+					with open(level_name, "w") as file:
+						file.write(str(level_data) + "\n")
+						file.write(str(level_size_x))
+				except:
+					print("frick")
+			if event.key == pygame.K_2:
+				try:
+					level_name = input("Please enter a name to load in a level")
+					with open(level_name, "r") as file:
+						level_data = ast.literal_eval(file.readline())
+						level_size_x = int(file.readline())
+						
+				except:
+					print("frick")
 
 		if event.type == pygame.KEYUP:
 			if event.key == pygame.K_d:
@@ -267,7 +294,6 @@ while True:
 				player_vel_x = 90
 			elif player_vel_x < -90:
 				player_vel_x = -90
-			
 
 	if player_x > ((screen_size_y*tile_size)/2)-(tile_size/2) and player_x < ((level_size_x*tile_size)-((game_size_x*tile_size)/2))-(tile_size/2):
 		camera_vel_x = float(player_vel_x)
