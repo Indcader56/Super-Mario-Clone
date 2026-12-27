@@ -15,6 +15,7 @@ screen = pygame.display.set_mode((screen_width,screen_height), pygame.RESIZABLE 
 pygame.display.set_caption("Super Mario Clone")
 clock = pygame.time.Clock()
 
+
 block_sheet = pygame.image.load("assents.png")
 
 mario_sheet = pygame.image.load("mario.png")
@@ -50,6 +51,7 @@ def get_player_indexes(player_x, player_y, tile_size):
 	player_index_x_back = math.floor((player_x+2)/tile_size)
 
 	return (player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back)
+
 
 # The size of one individual tile
 tile_size = 16
@@ -143,9 +145,10 @@ while True:
 			if event.key == pygame.K_q:
 				selected_tile -= 1
 			if event.key == pygame.K_SPACE:
-				space_pressed = True
-				player_vel_y -= 130 + abs(player_vel_x/10)
-				jump = True
+				if jump == False:
+					space_pressed = True
+					player_vel_y -= 130 + abs(player_vel_x/10)
+					jump = True
 			if event.key == pygame.K_LSHIFT:
 				shift_pressed = True
 
@@ -234,8 +237,6 @@ while True:
 			elif player_vel_x < -90:
 				player_vel_x = -90
 			
-
-
 
 
 	if player_x > ((screen_size_y*tile_size)/2)-(tile_size/2) and player_x < ((level_size_x*tile_size)-((game_size_x*tile_size)/2))-(tile_size/2):
