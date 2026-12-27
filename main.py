@@ -175,7 +175,7 @@ while True:
 
 			if event.key == pygame.K_1:
 				try:
-					level_name = input("Please enter a name to save this level to")
+					level_name = input("Please enter a name to save this level to ")
 					with open(level_name, "w") as file:
 						file.write(str(level_data) + "\n")
 						file.write(str(level_size_x))
@@ -183,7 +183,7 @@ while True:
 					print("frick")
 			if event.key == pygame.K_2:
 				try:
-					level_name = input("Please enter a name to load in a level")
+					level_name = input("Please enter a name to load in a level ")
 					with open(level_name, "r") as file:
 						level_data = ast.literal_eval(file.readline())
 						level_size_x = int(file.readline())
