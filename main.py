@@ -210,9 +210,9 @@ while True:
 		if not jump:
 			if not d_pressed and not a_pressed:
 				if player_vel_x > 0:
-					player_vel_x -= 1
+					player_vel_x -= 2
 				if player_vel_x < 0:
-					player_vel_x += 1
+					player_vel_x += 2
 		
 		#Keeps the player at a max speed
 		if not jump:
@@ -237,16 +237,16 @@ while True:
 			elif player_vel_x < -90:
 				player_vel_x = -90
 			
-
+	print(player_vel_x)
 
 	if player_x > ((screen_size_y*tile_size)/2)-(tile_size/2) and player_x < ((level_size_x*tile_size)-((game_size_x*tile_size)/2))-(tile_size/2):
 		camera_vel_x = float(player_vel_x)
 
 	# Changes the direction of the player based on which direction is he accelerating
 	if not jump:
-		if player_vel_x < -1:
+		if player_vel_x < -2:
 			direction = 0
-		elif player_vel_x > 1:
+		elif player_vel_x > 2:
 			direction = 1
 	
 
@@ -283,7 +283,10 @@ while True:
 				if level_data[player_index_y_feet][player_index_x_feet_one] != 0 or level_data[player_index_y_feet][player_index_x_feet_two] != 0:
 					jump = False
 					player_y = ((player_index_y_head+2)*tile_size)
-					player_vel_y = 0
+
+					# Only fixes player velocity if the player is acclerating towards the block itself
+					if player_vel_y > 0:
+						player_vel_y = 0
 
 					player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
 
@@ -293,7 +296,10 @@ while True:
 				if level_data[player_index_y_head][player_index_x_head_one] != 0 or level_data[player_index_y_head][player_index_x_head_two] != 0:
 
 					player_y = ((player_index_y_feet+2)*tile_size)
-					player_vel_y = 0
+
+					# Only fixes player velocity if the player is acclerating towards the block itself
+					if player_vel_y < 0:
+						player_vel_y = 0
 
 					player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
 
@@ -303,11 +309,13 @@ while True:
 
 				if level_data[player_index_y_side_one][player_index_x_front] != 0 or level_data[player_index_y_side_two][player_index_x_front] != 0:
 					player_x = (player_index_x_back*tile_size)+2
-					player_vel_x = 0
+					if player_vel_x >= 0:
+						player_vel_x = 0
 
 					if player_x > ((screen_size_y*tile_size)/2)-(tile_size/2) and player_x < ((level_size_x*tile_size)-((game_size_x*tile_size)/2))-(tile_size/2):
 						camera_x = ((player_index_x_back*tile_size)+2)-((screen_size_x*tile_size)/2)+tile_size
-						camera_vel_x = 0
+						if player_vel_x >= 0:
+							camera_vel_x = 0
 
 					player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
 
@@ -315,11 +323,15 @@ while True:
 
 				if level_data[player_index_y_side_one][player_index_x_back] != 0 or level_data[player_index_y_side_two][player_index_x_back] != 0:
 					player_x = (player_index_x_front*tile_size)-2
-					player_vel_x = 0
+
+					if player_vel_x < 0:
+						player_vel_x = 0
 
 					if player_x > ((screen_size_y*tile_size)/2)-(tile_size/2) and player_x < ((level_size_x*tile_size)-((game_size_x*tile_size)/2))-(tile_size/2):
 						camera_x = ((player_index_x_front*tile_size)-2)-((screen_size_x*tile_size)/2)+tile_size
-						camera_vel_x = 0
+
+						if player_vel_x < 0:
+							camera_vel_x = 0
 
 					player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
 
