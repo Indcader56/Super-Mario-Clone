@@ -119,6 +119,11 @@ states = {
 	"Dead": (mario_list[6],)
 }
 
+# Wile variable allows the player to jump even if the player just got off the block
+wile = 0
+
+wile_jump = 0
+
 while True:
 	# Grabs the mouse x and y
 	mouse_x = pygame.mouse.get_pos()[0]
@@ -145,10 +150,15 @@ while True:
 			if event.key == pygame.K_q:
 				selected_tile -= 1
 			if event.key == pygame.K_SPACE:
-				if jump == False:
+				# If the player is not jumping and the wile variable is greater than zero then a jump happens
+				# otherwise the wile jump variable is set to 10 and a jump is allowed if wile is still greater than
+				# zero and mario is now on the floor
+				if (jump == False and wile > 0):
 					space_pressed = True
-					player_vel_y -= 130 + abs(player_vel_x/10)
 					jump = True
+					player_vel_y = -(130 + abs(player_vel_x/10))
+				else:
+					wile_jump = 10
 			if event.key == pygame.K_LSHIFT:
 				shift_pressed = True
 
@@ -166,6 +176,22 @@ while True:
 			left_click = True
 		if event.type == pygame.MOUSEBUTTONUP:
 			left_click = False
+
+	# Brings the wile variables down every frame
+	wile -= 1
+	if wile < 0:
+		wile = 0
+
+	wile_jump -= 1
+	if wile_jump < 0:
+		wile_jump = 0
+
+	# Allows the user to jump even if they hit the space bar a little early while falling
+	if wile_jump > 0:
+		if (jump == False and wile > 0):
+			space_pressed = True
+			jump = True
+			player_vel_y = -(130 + abs(player_vel_x/10))
 
 	if space_pressed and not player_vel_y > 0:
 		player_acc_y = 160
@@ -282,6 +308,7 @@ while True:
 			if not player_index_y_head <= -1 or player_index_y_feet == 0:
 				if level_data[player_index_y_feet][player_index_x_feet_one] != 0 or level_data[player_index_y_feet][player_index_x_feet_two] != 0:
 					jump = False
+					wile = 10
 					player_y = ((player_index_y_head+2)*tile_size)
 
 					# Only fixes player velocity if the player is acclerating towards the block itself
