@@ -87,6 +87,8 @@ player_acc_x = 200
 # Gravity changes 
 player_acc_y = 480
 
+friction = 120
+
 
 d_pressed = False
 a_pressed = False
@@ -202,6 +204,7 @@ while True:
 
 
 	# Player physics along the x axis
+	# Only update the position
 	player_x += player_vel_x * dt
 
 	camera_x += camera_vel_x * dt
@@ -236,10 +239,10 @@ while True:
 		if not jump:
 			if not d_pressed and not a_pressed:
 				if player_vel_x > 0:
-					player_vel_x -= 2
+					player_vel_x -= friction * dt
 				if player_vel_x < 0:
-					player_vel_x += 2
-				if player_vel_x < 2 and player_vel_x > -2:
+					player_vel_x += friction * dt
+				if player_vel_x < (friction * dt) and player_vel_x > -(friction * dt):
 					player_vel_x = 0
 		
 		#Keeps the player at a max speed
@@ -378,16 +381,17 @@ while True:
 	# Screen A
 	for tile_y in range(13):
 		for tile_x in range(16):
-
-			tile = image_list[level_data[tile_y][tile_x+(game_size_x*camera_screen_x)]]
-			screen.blit(tile, (((tile_x*tile_size)-(camera_x))+(camera_screen_x*(tile_size*game_size_x)),(tile_y*tile_size)+((screen_size_y-game_size_y)*tile_size)))
+			if level_data[tile_y][tile_x+(game_size_x*camera_screen_x)] != 0:
+				tile = image_list[level_data[tile_y][tile_x+(game_size_x*camera_screen_x)]]
+				screen.blit(tile, (((tile_x*tile_size)-(camera_x))+(camera_screen_x*(tile_size*game_size_x)),(tile_y*tile_size)+((screen_size_y-game_size_y)*tile_size)))
 
 	# Screen B (offsetted one screen length to the right)
 	if not camera_screen_x == (level_size_x/game_size_x)-1:
 		for tile_y in range(13):
 			for tile_x in range(16):
-				tile = image_list[level_data[tile_y][tile_x+(game_size_x*camera_screen_x)+game_size_x]]
-				screen.blit(tile, (((tile_x*tile_size)-(camera_x))+(camera_screen_x*(tile_size*game_size_x))+(tile_size*game_size_x),(tile_y*tile_size)+((screen_size_y-game_size_y)*tile_size)))
+				if level_data[tile_y][tile_x+(game_size_x*camera_screen_x)+game_size_x] != 0:
+					tile = image_list[level_data[tile_y][tile_x+(game_size_x*camera_screen_x)+game_size_x]]
+					screen.blit(tile, (((tile_x*tile_size)-(camera_x))+(camera_screen_x*(tile_size*game_size_x))+(tile_size*game_size_x),(tile_y*tile_size)+((screen_size_y-game_size_y)*tile_size)))
 
 	# Determines the state of the player
 	if not player_state == "Dead":
