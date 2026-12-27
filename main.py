@@ -213,6 +213,8 @@ while True:
 					player_vel_x -= 2
 				if player_vel_x < 0:
 					player_vel_x += 2
+				if player_vel_x < 2 and player_vel_x > -2:
+					player_vel_x = 0
 		
 		#Keeps the player at a max speed
 		if not jump:
@@ -237,7 +239,6 @@ while True:
 			elif player_vel_x < -90:
 				player_vel_x = -90
 			
-	print(player_vel_x)
 
 	if player_x > ((screen_size_y*tile_size)/2)-(tile_size/2) and player_x < ((level_size_x*tile_size)-((game_size_x*tile_size)/2))-(tile_size/2):
 		camera_vel_x = float(player_vel_x)
@@ -248,7 +249,6 @@ while True:
 			direction = 0
 		elif player_vel_x > 2:
 			direction = 1
-	
 
 	# Places blocks with the left click button
 	if left_click:
@@ -324,13 +324,13 @@ while True:
 				if level_data[player_index_y_side_one][player_index_x_back] != 0 or level_data[player_index_y_side_two][player_index_x_back] != 0:
 					player_x = (player_index_x_front*tile_size)-2
 
-					if player_vel_x < 0:
+					if player_vel_x <= 0:
 						player_vel_x = 0
 
 					if player_x > ((screen_size_y*tile_size)/2)-(tile_size/2) and player_x < ((level_size_x*tile_size)-((game_size_x*tile_size)/2))-(tile_size/2):
 						camera_x = ((player_index_x_front*tile_size)-2)-((screen_size_x*tile_size)/2)+tile_size
 
-						if player_vel_x < 0:
+						if player_vel_x <= 0:
 							camera_vel_x = 0
 
 					player_index_x_feet_one,player_index_x_feet_two,player_index_y_feet,player_index_x_head_one,player_index_x_head_two,player_index_y_head,player_index_y_side_one,player_index_y_side_two,player_index_x_front,player_index_x_back = get_player_indexes(player_x,player_y,tile_size)
