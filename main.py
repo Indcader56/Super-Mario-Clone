@@ -97,7 +97,6 @@ jump = False
 direction = 1
 
 
-
 # Grabs all the images from the spritesheet beforehand
 image_list = [get_image(block_sheet, i,0,tile_size,tile_size,1,1,None).convert_alpha() for i in range(13)]
 
@@ -185,43 +184,58 @@ while True:
 
 
 	# Moves the player to the left or right if pressing/holding a button
-	if d_pressed:
+	if not player_state == "Dead":
+		if d_pressed:
 
-		# When walking, mario will turn around immediatly but when any faster he will have to slow himself down
-		if player_vel_x < 0 and player_vel_x >= -90:
-			player_vel_x = 0
-		else:
-			player_vel_x += player_acc_x * dt
+			# When walking, mario will turn around immediatly but when any faster he will have to slow himself down
+			if player_vel_x < 0 and player_vel_x >= -90:
+				player_vel_x = 0
+			else:
+				player_vel_x += player_acc_x * dt
 
-	if a_pressed:
+		if a_pressed:
 
-		# When walking, mario will turn around immediatly but when any faster he will have to slow himself down
-		if player_vel_x > 0 and player_vel_x <= 90:
-			player_vel_x = 0
-		else:
-			player_vel_x -= player_acc_x * dt
+			# When walking, mario will turn around immediatly but when any faster he will have to slow himself down
+			if player_vel_x > 0 and player_vel_x <= 90:
+				player_vel_x = 0
+			else:
+				player_vel_x -= player_acc_x * dt
 
 
 	# Friction calculations
+	if not player_state == "Dead":
+		if not jump:
+			if not d_pressed and not a_pressed:
+				if player_vel_x > 0:
+					player_vel_x -= 1
+				if player_vel_x < 0:
+					player_vel_x += 1
+		
+		#Keeps the player at a max speed
+		if not jump:
+			if shift_pressed:
+				if player_vel_x > 150:
+					player_vel_x = 150
+				if player_vel_x < -150:
+					player_vel_x = -150
+			else:
+				if player_vel_x > 90:
+					player_vel_x = 90
+				if player_vel_x < -90:
+					player_vel_x = -90
 
-	if not jump:
-		if not d_pressed and not a_pressed:
-			if player_vel_x > 0:
-				player_vel_x -=1
-			if player_vel_x < 0:
-				player_vel_x +=1
-	
-	#Keeps the player at a max speed
-	if shift_pressed:
-		if player_vel_x > 150:
-			player_vel_x = 150
-		if player_vel_x < -150:
-			player_vel_x = -150
-	else:
-		if player_vel_x > 90:
-			player_vel_x = 90
-		if player_vel_x < -90:
-			player_vel_x = -90
+		else:
+			if player_vel_x > 150:
+				player_vel_x = 150
+			elif player_vel_x < -150:
+				player_vel_x = -150
+			elif player_vel_x > 90:
+				player_vel_x = 90
+			elif player_vel_x < -90:
+				player_vel_x = -90
+			
+
+
 
 
 	if player_x > ((screen_size_y*tile_size)/2)-(tile_size/2) and player_x < ((level_size_x*tile_size)-((game_size_x*tile_size)/2))-(tile_size/2):
@@ -349,12 +363,13 @@ while True:
 	if player_y > (screen_size_y*tile_size) and not player_state == "Dead":
 		player_state = "Dead"
 		player_vel_y = -270
+		player_vel_x = 0
+		camera_vel_x = 0
 
 	#Player Sprite
 	frame += dt * (round(abs(player_vel_x/10))+1)
 	if math.floor(frame) > len(states[player_state])-1:
 		frame = 0
-	print(frame)
 
 	if direction == 1:
 		screen.blit(states[player_state][math.floor(frame)],(((player_x-camera_x)),((player_y))))
