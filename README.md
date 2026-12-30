@@ -11,3 +11,5 @@ Features that need to be added:
 * Enemies
 * HUD/menus
 * Levels
+
+Thanks to TheWolfBunny64 for the NES font!!!
