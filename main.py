@@ -16,6 +16,7 @@ screen = pygame.display.set_mode((screen_width,screen_height), pygame.RESIZABLE 
 pygame.display.set_caption("Super Mario Clone")
 clock = pygame.time.Clock()
 
+font = pygame.font.Font("Super Mario Bros. NES.ttf",8)
 
 block_sheet = pygame.image.load("assents.png")
 
@@ -127,6 +128,7 @@ wile = 0
 
 wile_jump = 0
 
+text = font.render("Hello", True, (255,255,255))
 
 while True:
 	# Grabs the mouse x and y
@@ -452,5 +454,6 @@ while True:
 		screen.blit(image_list[selected_tile],((round((mouse_x-(tile_size/2))/tile_size)*tile_size)-((camera_x-(round(camera_x/tile_size)*tile_size))),round((mouse_y-(tile_size/2))/tile_size)*tile_size))
 		screen.blit(image_list[-1],((round((mouse_x-(tile_size/2))/tile_size)*tile_size)-((camera_x-(round(camera_x/tile_size)*tile_size))),round((mouse_y-(tile_size/2))/tile_size)*tile_size))
 
+	screen.blit(text, (0,48))
 
 	pygame.display.flip()
